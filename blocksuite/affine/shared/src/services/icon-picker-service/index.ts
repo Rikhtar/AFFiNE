@@ -4,6 +4,9 @@ export enum IconType {
   Emoji = 'emoji',
   AffineIcon = 'affine-icon',
   Blob = 'blob',
+  // [custom] more icon kinds, see ./custom-icons.ts
+  Lucide = 'lucide',
+  Image = 'image',
 }
 
 export type IconData =
@@ -19,7 +22,23 @@ export type IconData =
   | {
       type: IconType.Blob;
       blob: Blob;
+    }
+  | {
+      // [custom] Lucide icon, stored as its SVG shapes
+      type: IconType.Lucide;
+      name: string;
+      color: string;
+      nodes: [string, Record<string, string | number>][];
+    }
+  | {
+      // [custom] uploaded picture (small square data URL); with a color it
+      // is shown as a single-color silhouette
+      type: IconType.Image;
+      src: string;
+      color?: string;
     };
+
+export * from './custom-icons';
 
 export interface IconPickerService {
   iconPickerComponent: UniComponent<{ onSelect?: (data?: IconData) => void }>;

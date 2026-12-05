@@ -1,4 +1,8 @@
 import { type IconData, IconRenderer, IconType } from '@affine/component';
+import {
+  createImageIconElement,
+  createLucideIconElement,
+} from '@blocksuite/affine/shared/services';
 import * as litIcons from '@blocksuite/icons/lit';
 import { html } from 'lit';
 
@@ -14,6 +18,21 @@ export const getDocIconComponentLit = (icon: IconData) => {
   return () => {
     if (icon.type === IconType.Emoji) {
       return html`<div class="icon">${icon.unicode}</div>`;
+    }
+    // [custom] Lucide and uploaded-image icons
+    if (icon.type === IconType.Lucide) {
+      return html`<div
+        style="display: flex; align-items: center; justify-content: center;"
+      >
+        ${createLucideIconElement(icon.nodes, icon.color)}
+      </div>`;
+    }
+    if (icon.type === IconType.Image) {
+      return html`<div
+        style="display: flex; align-items: center; justify-content: center;"
+      >
+        ${createImageIconElement(icon.src, icon.color)}
+      </div>`;
     }
     if (icon.type === IconType.AffineIcon) {
       return html`<div

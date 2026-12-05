@@ -336,6 +336,7 @@ __metadata:
     lodash-es: "npm:^4.17.23"
     lottie-react: "npm:^2.4.0"
     lottie-web: "npm:^5.12.2"
+    lucide: "npm:~1.73.0"
     nanoid: "npm:^5.1.6"
     next-themes: "npm:^0.4.4"
     react: "npm:^19.2.1"
@@ -27575,6 +27576,13 @@ __metadata:
   peerDependencies:
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   checksum: 10/08844cbfc01bffe6dd13daa3099fd5e36fd692f351bfc04065e83170a61ec039e8f2b07dd8901a5652b7b136ebe62441c05f8e8cee74965ff4efc87ebeafffcf
+  languageName: node
+  linkType: hard
+
+"lucide@npm:~1.73.0":
+  version: 1.73.0
+  resolution: "lucide@npm:1.73.0"
+  checksum: 10/b092f88b8a482b086a6d3a773a9476cefcffc84557bf99315a1b0504d2de6a00f3deded166371f7113e95ea58eea4d8a383377985fccf8a543f851c1b8350e61
   languageName: node
   linkType: hard
 

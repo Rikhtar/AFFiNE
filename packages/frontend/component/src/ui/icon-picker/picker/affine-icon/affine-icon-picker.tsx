@@ -22,9 +22,44 @@ type Icon = {
   keywords: string[];
 };
 
-const icons = keywords['Emoji Panel'] as Icon[];
+// [custom] show all of AFFiNE's icons (not only the 120 "Emoji Panel" ones),
+// in groups. The original set comes first as "Popular".
+const GROUP_ORDER: Array<[string, string]> = [
+  ['Emoji Panel', 'Popular'],
+  ['Colorful', 'Colorful'],
+  ['System', 'System'],
+  ['Editor', 'Editor'],
+  ['Line & arrow', 'Arrows & lines'],
+  ['Shape', 'Shapes'],
+  ['Math', 'Math'],
+  ['filled', 'Filled'],
+  ['Brand', 'Brands'],
+  ['Others', 'Others'],
+  ['Master', 'More'],
+];
 
-const colorList: string[] = [
+const iconGroups: Array<{ name: string; icons: Icon[] }> = (() => {
+  const all = keywords as Record<string, Icon[]>;
+  const seen = new Set<string>();
+  const keys = [
+    ...GROUP_ORDER.map(([key]) => key),
+    ...Object.keys(all).filter(k => !GROUP_ORDER.some(([g]) => g === k)),
+  ];
+  return keys
+    .map(key => {
+      const label = GROUP_ORDER.find(([g]) => g === key)?.[1] ?? key;
+      const groupIcons = (all[key] ?? []).filter(icon => {
+        if (seen.has(icon.name)) return false;
+        if (!(`${icon.name}Icon` in allIcons)) return false;
+        seen.add(icon.name);
+        return true;
+      });
+      return { name: label, icons: groupIcons };
+    })
+    .filter(group => group.icons.length > 0);
+})();
+
+export const colorList: string[] = [
   cssVarV2.block.callout.icon.red,
   cssVarV2.block.callout.icon.orange,
   cssVarV2.block.callout.icon.yellow,
@@ -61,12 +96,61 @@ const useRecentIcons = () => {
   };
 };
 
+/** [custom] color chooser shared by the Icons, Lucide and Upload tabs */
+export const IconColorPicker = ({
+  color,
+  onChange,
+}: {
+  color: string;
+  onChange: (color: string) => void;
+}) => {
+  const setColor = onChange;
+  return (
+    <Menu
+      contentOptions={{
+        side: 'bottom',
+        align: 'center',
+        sideOffset: 4,
+      }}
+      items={
+        <div className={styles.colorList}>
+          {colorList.map(color => (
+            <IconButton
+              key={color}
+              size={18}
+              style={{ padding: 2 }}
+              icon={
+                <div
+                  className={styles.colorDot}
+                  style={{ background: color }}
+                />
+              }
+              onClick={() => setColor(color)}
+            />
+          ))}
+        </div>
+      }
+    >
+      <IconButton
+        size={18}
+        style={{
+          width: 32,
+          height: 32,
+          border: `1px solid ${cssVarV2.layer.insideBorder.border}`,
+        }}
+        icon={<div className={styles.colorDot} style={{ background: color }} />}
+      />
+    </Menu>
+  );
+};
+
 export const AffineIconPicker = ({
   onSelect,
 }: {
   onSelect?: (icon: string, color: string) => void;
 }) => {
-  const [filteredIcons, setFilteredIcons] = useState<Icon[]>([]);
+  const [filteredGroups, setFilteredGroups] =
+    useState<typeof iconGroups>(iconGroups);
   const [keyword, setKeyword] = useState('');
   const [color, setColor] = useState<string>(cssVarV2.block.callout.icon.blue);
 
@@ -75,14 +159,21 @@ export const AffineIconPicker = ({
   useEffect(() => {
     startTransition(() => {
       if (!keyword) {
-        setFilteredIcons(icons);
+        setFilteredGroups(iconGroups);
         return;
       }
-
-      setFilteredIcons(
-        icons.filter(icon =>
-          icon.keywords.some(kw => kw.includes(keyword.toLowerCase()))
-        )
+      const search = keyword.toLowerCase();
+      setFilteredGroups(
+        iconGroups
+          .map(group => ({
+            ...group,
+            icons: group.icons.filter(
+              icon =>
+                icon.name.toLowerCase().includes(search) ||
+                icon.keywords.some(kw => kw.includes(search))
+            ),
+          }))
+          .filter(group => group.icons.length > 0)
       );
     });
   }, [keyword]);
@@ -121,44 +212,7 @@ export const AffineIconPicker = ({
           placeholder="Filter..."
         />
 
-        {/* Color Picker */}
-        <Menu
-          contentOptions={{
-            side: 'bottom',
-            align: 'center',
-            sideOffset: 4,
-          }}
-          items={
-            <div className={styles.colorList}>
-              {colorList.map(color => (
-                <IconButton
-                  key={color}
-                  size={18}
-                  style={{ padding: 2 }}
-                  icon={
-                    <div
-                      className={styles.colorDot}
-                      style={{ background: color }}
-                    />
-                  }
-                  onClick={() => setColor(color)}
-                />
-              ))}
-            </div>
-          }
-        >
-          <IconButton
-            size={18}
-            style={{
-              width: 32,
-              height: 32,
-              border: `1px solid ${cssVarV2.layer.insideBorder.border}`,
-            }}
-            icon={
-              <div className={styles.colorDot} style={{ background: color }} />
-            }
-          />
-        </Menu>
+        <IconColorPicker color={color} onChange={setColor} />
       </header>
 
       {/* Content */}
@@ -187,26 +241,33 @@ export const AffineIconPicker = ({
           ) : null}
 
           {/* Groups */}
-          <div className={pickerStyles.group}>
-            <div className={pickerStyles.groupName} data-group-name="Recent">
-              Icons
-            </div>
-            <div className={pickerStyles.groupGrid}>
-              {filteredIcons.map(icon => {
-                return (
+          {filteredGroups.map(group => (
+            <div className={pickerStyles.group} key={group.name}>
+              <div
+                className={pickerStyles.groupName}
+                data-group-name={group.name}
+              >
+                {group.name}
+              </div>
+              <div className={pickerStyles.groupGrid}>
+                {group.icons.map(icon => (
                   <IconButton
                     size={24}
                     style={{ padding: 4 }}
                     key={icon.name}
+                    title={icon.name}
                     icon={
                       <AffineIconRenderer style={{ color }} name={icon.name} />
                     }
                     onClick={() => handleIconSelect(icon.name)}
                   />
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
+          ))}
+          {filteredGroups.length === 0 ? (
+            <div className={pickerStyles.groupName}>No icons found</div>
+          ) : null}
         </Scrollable.Viewport>
         <Scrollable.Scrollbar />
       </Scrollable.Root>

@@ -11,6 +11,8 @@ import {
 import { focusTextModel } from '@blocksuite/affine-rich-text';
 import { EDGELESS_TOP_CONTENTEDITABLE_SELECTOR } from '@blocksuite/affine-shared/consts';
 import {
+  createImageIconElement,
+  createLucideIconElement,
   DocModeProvider,
   type IconData,
   IconPickerServiceIdentifier,
@@ -61,6 +63,13 @@ const getIcon = (icon?: IconData) => {
     return (
       icons as Record<string, (props: { style: string }) => TemplateResult>
     )[`${icon.name}Icon`]?.({ style: `color:${icon.color}` });
+  }
+  // [custom] Lucide and uploaded-image icons
+  if (icon.type === IconType.Lucide) {
+    return createLucideIconElement(icon.nodes, icon.color);
+  }
+  if (icon.type === IconType.Image) {
+    return createImageIconElement(icon.src, icon.color);
   }
   return null;
 };

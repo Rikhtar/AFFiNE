@@ -6,7 +6,8 @@ export const docIconPickerTrigger = style({
   height: 64,
   padding: 2,
   selectors: {
-    '&[data-icon-type="emoji"], &[data-icon-type="affine-icon"]': {
+    // [custom] lucide / image icons are shown large too
+    '&[data-icon-type="emoji"], &[data-icon-type="affine-icon"], &[data-icon-type="lucide"], &[data-icon-type="image"]': {
       fontSize: 60,
       lineHeight: 1,
     },

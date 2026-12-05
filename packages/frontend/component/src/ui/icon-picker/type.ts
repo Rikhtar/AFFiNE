@@ -2,6 +2,9 @@ export enum IconType {
   Emoji = 'emoji',
   AffineIcon = 'affine-icon',
   Blob = 'blob',
+  // [custom] more icon kinds (same values as in blocksuite's IconType)
+  Lucide = 'lucide',
+  Image = 'image',
 }
 
 export type IconData =
@@ -17,4 +20,17 @@ export type IconData =
   | {
       type: IconType.Blob;
       blob: Blob;
+    }
+  | {
+      // [custom] Lucide icon, stored as its SVG shapes
+      type: IconType.Lucide;
+      name: string;
+      color: string;
+      nodes: [string, Record<string, string | number>][];
+    }
+  | {
+      // [custom] uploaded picture; with a color it is drawn as a silhouette
+      type: IconType.Image;
+      src: string;
+      color?: string;
     };

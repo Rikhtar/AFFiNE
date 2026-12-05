@@ -7,11 +7,16 @@ import { RadioGroup, type RadioItem } from '../radio';
 import * as styles from './icon-picker.css';
 import { AffineIconPicker } from './picker/affine-icon/affine-icon-picker';
 import { EmojiPicker } from './picker/emoji/emoji-picker';
+import { LucideIconPicker } from './picker/lucide/lucide-icon-picker';
+import { UploadIconPicker } from './picker/upload/upload-icon-picker';
 import { type IconData, IconType } from './type';
 
 const panels: Array<RadioItem> = [
   { value: 'Emoji', className: styles.headerNavItem },
   { value: 'Icons', className: styles.headerNavItem },
+  // [custom] more icons + your own pictures
+  { value: 'Lucide', className: styles.headerNavItem },
+  { value: 'Upload', className: styles.headerNavItem },
 ];
 
 export const IconPicker = ({
@@ -65,6 +70,22 @@ export const IconPicker = ({
           <AffineIconPicker
             onSelect={(icon, color) => {
               onSelect?.({ type: IconType.AffineIcon, name: icon, color });
+            }}
+          />
+        ) : activePanel === 'Lucide' ? (
+          <LucideIconPicker
+            onSelect={(name, color, nodes) => {
+              onSelect?.({ type: IconType.Lucide, name, color, nodes });
+            }}
+          />
+        ) : activePanel === 'Upload' ? (
+          <UploadIconPicker
+            onSelect={(src, color) => {
+              onSelect?.(
+                color
+                  ? { type: IconType.Image, src, color }
+                  : { type: IconType.Image, src }
+              );
             }}
           />
         ) : null}
