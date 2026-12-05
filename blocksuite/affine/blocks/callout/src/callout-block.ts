@@ -66,7 +66,7 @@ const getIcon = (icon?: IconData) => {
   }
   // [custom] Lucide and uploaded-image icons
   if (icon.type === IconType.Lucide) {
-    return createLucideIconElement(icon.nodes, icon.color);
+    return createLucideIconElement(icon.nodes, icon.color, '1em', icon.style);
   }
   if (icon.type === IconType.Image) {
     return createImageIconElement(icon.src, icon.color);

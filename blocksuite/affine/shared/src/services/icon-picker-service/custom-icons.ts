@@ -9,6 +9,10 @@
 
 export type IconNode = [string, Record<string, string | number>];
 
+/** Lucide styles: outline (Lucide), filled (filled-lucide), duotone
+ * (lucide-extended). Old icons without a style are outline. */
+export type LucideIconStyle = 'outline' | 'filled' | 'duotone';
+
 const ALLOWED_TAGS = new Set([
   'path',
   'circle',
@@ -36,7 +40,26 @@ const ALLOWED_ATTRS = new Set([
   'height',
   'points',
   'fill',
+  // used by filled / duotone icons
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'opacity',
+  'fill-rule',
+  'clip-rule',
 ]);
+
+/** Attributes that only take a few fixed words. */
+const ALLOWED_WORDS: Record<string, Set<string>> = {
+  fill: new Set(['none', 'currentColor']),
+  stroke: new Set(['none', 'currentColor']),
+  'stroke-linecap': new Set(['round', 'butt', 'square']),
+  'stroke-linejoin': new Set(['round', 'miter', 'bevel']),
+  'fill-rule': new Set(['evenodd', 'nonzero']),
+  'clip-rule': new Set(['evenodd', 'nonzero']),
+};
+const NUMBER_ONLY = new Set(['stroke-width', 'opacity']);
 
 const SAFE_VALUE = /^[\d\s.,+\-a-zA-Z]*$/;
 
@@ -54,9 +77,8 @@ export function sanitizeIconNodes(nodes: unknown): IconNode[] {
       if (!ALLOWED_ATTRS.has(key)) continue;
       const text = String(value);
       if (text.length > 4000 || !SAFE_VALUE.test(text)) continue;
-      if (key === 'fill' && text !== 'none' && text !== 'currentColor') {
-        continue;
-      }
+      if (ALLOWED_WORDS[key] && !ALLOWED_WORDS[key].has(text)) continue;
+      if (NUMBER_ONLY.has(key) && !/^\d*\.?\d+$/.test(text)) continue;
       clean[key] = text;
     }
     result.push([tag, clean]);
@@ -86,21 +108,35 @@ export function sanitizeIconColor(color: unknown): string | undefined {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** Attributes of the outer <svg> for each Lucide style. */
+export function lucideRootAttributes(style: unknown): Record<string, string> {
+  if (style === 'filled') {
+    return { fill: 'currentColor', stroke: 'none' };
+  }
+  // outline and duotone (duotone shapes set their own fill / stroke)
+  return {
+    fill: 'none',
+    stroke: style === 'duotone' ? 'none' : 'currentColor',
+    'stroke-width': '2',
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+  };
+}
+
 /** Build an <svg> element for a Lucide icon (for lit / plain DOM). */
 export function createLucideIconElement(
   nodes: unknown,
   color?: string,
-  size = '1em'
+  size = '1em',
+  style?: unknown
 ): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('width', size);
   svg.setAttribute('height', size);
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
+  for (const [key, value] of Object.entries(lucideRootAttributes(style))) {
+    svg.setAttribute(key, value);
+  }
   const safeColor = sanitizeIconColor(color);
   if (safeColor) svg.style.color = safeColor;
   for (const [tag, attrs] of sanitizeIconNodes(nodes)) {

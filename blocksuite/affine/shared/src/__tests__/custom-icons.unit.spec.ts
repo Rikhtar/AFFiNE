@@ -43,6 +43,44 @@ describe('sanitizeIconNodes', () => {
   });
 });
 
+describe('filled / duotone attributes', () => {
+  test('keeps the duotone settings', () => {
+    const nodes = [
+      ['path', { d: 'M0 0', fill: 'currentColor', opacity: '0.15' }],
+      [
+        'path',
+        {
+          d: 'M1 1',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': '2',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'fill-rule': 'evenodd',
+          'clip-rule': 'evenodd',
+        },
+      ],
+    ];
+    expect(sanitizeIconNodes(nodes)).toEqual(nodes);
+  });
+
+  test('drops unexpected values', () => {
+    const nodes = [
+      [
+        'path',
+        {
+          d: 'M0 0',
+          stroke: 'red',
+          opacity: '1; x',
+          'stroke-width': 'calc(1px)',
+          'stroke-linecap': 'url(x)',
+        },
+      ],
+    ];
+    expect(sanitizeIconNodes(nodes)).toEqual([['path', { d: 'M0 0' }]]);
+  });
+});
+
 describe('isSafeImageDataUrl', () => {
   test('accepts small image data urls', () => {
     expect(isSafeImageDataUrl('data:image/png;base64,iVBORw0KGgo=')).toBe(true);

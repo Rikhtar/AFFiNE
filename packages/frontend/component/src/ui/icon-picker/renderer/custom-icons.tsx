@@ -2,19 +2,32 @@
 // Data is checked with the same helpers the editor uses.
 import {
   isSafeImageDataUrl,
+  lucideRootAttributes,
   sanitizeIconColor,
   sanitizeIconNodes,
 } from '@blocksuite/affine/shared/services';
 import { createElement, type CSSProperties, type SVGProps } from 'react';
 
+/** "stroke-width" -> "strokeWidth" for React */
+const toReactProps = (attrs: Record<string, string | number>) =>
+  Object.fromEntries(
+    Object.entries(attrs).map(([key, value]) => [
+      key.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()),
+      value,
+    ])
+  );
+
 export const LucideIconRenderer = ({
   nodes,
   color,
+  iconStyle,
   style,
   ...props
 }: {
   nodes: unknown;
   color?: string;
+  /** outline (default), filled or duotone */
+  iconStyle?: unknown;
 } & SVGProps<SVGSVGElement>) => {
   const safeColor = sanitizeIconColor(color);
   return (
@@ -22,16 +35,12 @@ export const LucideIconRenderer = ({
       viewBox="0 0 24 24"
       width="1em"
       height="1em"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      {...toReactProps(lucideRootAttributes(iconStyle))}
       {...props}
       style={{ ...(safeColor ? { color: safeColor } : {}), ...style }}
     >
       {sanitizeIconNodes(nodes).map(([tag, attrs], i) =>
-        createElement(tag, { key: i, ...attrs })
+        createElement(tag, { key: i, ...toReactProps(attrs) })
       )}
     </svg>
   );

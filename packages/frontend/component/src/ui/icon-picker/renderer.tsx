@@ -27,7 +27,12 @@ export const IconRenderer = ({
   // [custom] Lucide and uploaded-image icons
   if (data.type === IconType.Lucide && data.nodes) {
     return (
-      <LucideIconRenderer nodes={data.nodes} color={data.color} {...props} />
+      <LucideIconRenderer
+        nodes={data.nodes}
+        color={data.color}
+        iconStyle={data.style}
+        {...props}
+      />
     );
   }
   if (data.type === IconType.Image && data.src) {

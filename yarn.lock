@@ -330,6 +330,7 @@ __metadata:
     clsx: "npm:^2.1.1"
     dayjs: "npm:^1.11.13"
     emojibase-data: "npm:^16.0.3"
+    filled-lucide: "npm:1.52.0"
     foxact: "npm:^0.2.49"
     jotai: "npm:^2.10.3"
     lit: "npm:^3.2.1"
@@ -337,6 +338,7 @@ __metadata:
     lottie-react: "npm:^2.4.0"
     lottie-web: "npm:^5.12.2"
     lucide: "npm:~1.73.0"
+    lucide-extended-static: "npm:0.14.0"
     nanoid: "npm:^5.1.6"
     next-themes: "npm:^0.4.4"
     react: "npm:^19.2.1"
@@ -24060,6 +24062,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"filled-lucide@npm:1.52.0":
+  version: 1.52.0
+  resolution: "filled-lucide@npm:1.52.0"
+  checksum: 10/0e01c4392568ecb29435420d989e5c5e62f26f53196250093ebc0d59df58d679f2462670022779d3ae15b929ce33dc61004393415f6f0132982431cbfa537588
+  languageName: node
+  linkType: hard
+
 "filter-obj@npm:^5.1.0":
   version: 5.1.0
   resolution: "filter-obj@npm:5.1.0"
@@ -27567,6 +27576,13 @@ __metadata:
   version: 7.18.3
   resolution: "lru-cache@npm:7.18.3"
   checksum: 10/6029ca5aba3aacb554e919d7ef804fffd4adfc4c83db00fac8248c7c78811fb6d4b6f70f7fd9d55032b3823446546a007edaa66ad1f2377ae833bd983fac5d98
+  languageName: node
+  linkType: hard
+
+"lucide-extended-static@npm:0.14.0":
+  version: 0.14.0
+  resolution: "lucide-extended-static@npm:0.14.0"
+  checksum: 10/37634a506654dee15bcda0f638864e4fdcfc1420bd32ed8a7b0edd36a2e168ca8c1a2ece406becbd800c7fb8180c8a79b87f4e80b43084ec2f5759beac560867
   languageName: node
   linkType: hard
 

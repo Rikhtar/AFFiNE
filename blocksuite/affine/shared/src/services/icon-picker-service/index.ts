@@ -29,6 +29,8 @@ export type IconData =
       name: string;
       color: string;
       nodes: [string, Record<string, string | number>][];
+      /** outline (default), filled or duotone */
+      style?: 'outline' | 'filled' | 'duotone';
     }
   | {
       // [custom] uploaded picture (small square data URL); with a color it

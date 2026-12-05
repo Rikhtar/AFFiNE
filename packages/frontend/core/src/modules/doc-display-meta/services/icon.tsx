@@ -24,7 +24,7 @@ export const getDocIconComponentLit = (icon: IconData) => {
       return html`<div
         style="display: flex; align-items: center; justify-content: center;"
       >
-        ${createLucideIconElement(icon.nodes, icon.color)}
+        ${createLucideIconElement(icon.nodes, icon.color, '1em', icon.style)}
       </div>`;
     }
     if (icon.type === IconType.Image) {

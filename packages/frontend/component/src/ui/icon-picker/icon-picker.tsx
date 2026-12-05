@@ -74,8 +74,8 @@ export const IconPicker = ({
           />
         ) : activePanel === 'Lucide' ? (
           <LucideIconPicker
-            onSelect={(name, color, nodes) => {
-              onSelect?.({ type: IconType.Lucide, name, color, nodes });
+            onSelect={(name, color, nodes, style) => {
+              onSelect?.({ type: IconType.Lucide, name, color, nodes, style });
             }}
           />
         ) : activePanel === 'Upload' ? (
