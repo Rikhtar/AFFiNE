@@ -40,6 +40,7 @@ export const CodeBlockSchema = defineBlockSchema({
     role: 'content',
     parent: [
       'affine:note',
+      'affine:custom-column', // [custom] two-column layout
       'affine:paragraph',
       'affine:list',
       'affine:edgeless-text',

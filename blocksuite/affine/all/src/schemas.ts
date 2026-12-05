@@ -6,6 +6,8 @@ import {
   BookmarkBlockSchema,
   CalloutBlockSchema,
   CodeBlockSchema,
+  CustomColumnBlockSchema,
+  CustomColumnsBlockSchema,
   DatabaseBlockSchema,
   DividerBlockSchema,
   EdgelessTextBlockSchema,
@@ -56,4 +58,7 @@ export const AffineSchemas: z.infer<typeof BlockSchema>[] = [
   LatexBlockSchema,
   TableBlockSchema,
   CalloutBlockSchema,
+  // [custom] two-column layout
+  CustomColumnsBlockSchema,
+  CustomColumnBlockSchema,
 ];

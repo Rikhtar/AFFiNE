@@ -64,6 +64,7 @@ export const BookmarkBlockSchema = defineBlockSchema({
     role: 'content',
     parent: [
       'affine:note',
+      'affine:custom-column', // [custom] two-column layout
       'affine:surface',
       'affine:edgeless-text',
       'affine:paragraph',

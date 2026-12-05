@@ -30,6 +30,7 @@ export const CalloutBlockSchema = defineBlockSchema({
     role: 'hub',
     parent: [
       'affine:note',
+      'affine:custom-column', // [custom] two-column layout
       'affine:database',
       'affine:paragraph',
       'affine:list',

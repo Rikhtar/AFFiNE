@@ -65,7 +65,7 @@ export const TableBlockSchema = defineBlockSchema({
     isFlatData: true,
     role: 'content',
     version: 1,
-    parent: ['affine:note'],
+    parent: ['affine:note', 'affine:custom-column'], // [custom] + columns
     children: [],
   },
   toModel: () => new TableBlockModel(),

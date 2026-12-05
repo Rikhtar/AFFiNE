@@ -44,6 +44,7 @@ export const ListBlockSchema = defineBlockSchema({
     role: 'content',
     parent: [
       'affine:note',
+      'affine:custom-column', // [custom] two-column layout
       'affine:database',
       'affine:list',
       'affine:paragraph',
