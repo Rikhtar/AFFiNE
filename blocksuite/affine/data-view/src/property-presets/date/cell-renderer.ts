@@ -7,15 +7,22 @@ import { createLitPortal } from '@blocksuite/affine-components/portal';
 import { IS_MOBILE } from '@blocksuite/global/env';
 import { flip, offset } from '@floating-ui/dom';
 import { computed, signal } from '@preact/signals-core';
-import { format } from 'date-fns/format';
 import { html } from 'lit';
 
 import { BaseCellRenderer } from '../../core/property/index.js';
 import { createFromBaseCellRenderer } from '../../core/property/renderer.js';
+import {
+  DATE_INPUT_PLACEHOLDER,
+  formatDisplayDate,
+  parseDateInput,
+} from '../../core/utils/date-format.js';
 import { createIcon } from '../../core/utils/uni-icon.js';
 import {
   dateCellStyle,
+  dateInputInvalidStyle,
+  dateInputStyle,
   datePickerContainerStyle,
+  datePickerPopupStyle,
   dateValueContainerStyle,
 } from './cell-renderer-css.js';
 import { datePropertyModelConfig } from './define.js';
@@ -71,6 +78,9 @@ export class DateCell extends BaseCellRenderer<number, number> {
               };
               requestAnimationFrame(() => datePicker.focusDateCell());
               return html` <div class="${datePickerContainerStyle}">
+                ${this.renderDateInput(datePicker, () =>
+                  abortController.abort()
+                )}
                 ${datePicker}
               </div>`;
             },
@@ -81,6 +91,8 @@ export class DateCell extends BaseCellRenderer<number, number> {
       const { portal } = createLitPortal({
         abortController,
         closeOnClickAway: true,
+        // [custom] no shadow DOM, so the input's styles and focus work
+        shadowDom: false,
         computePosition: {
           referenceElement: this,
           placement: 'bottom',
@@ -89,7 +101,8 @@ export class DateCell extends BaseCellRenderer<number, number> {
         template: () => {
           const datePicker = new DatePicker();
           datePicker.value = this.tempValue$.value?.getTime() ?? Date.now();
-          datePicker.popup = true;
+          // [custom] the wrapper below draws the popup background instead
+          datePicker.popup = false;
           datePicker.onClear = () => {
             this.tempValue$.value = undefined;
           };
@@ -99,8 +112,16 @@ export class DateCell extends BaseCellRenderer<number, number> {
           datePicker.onEscape = () => {
             abortController.abort();
           };
-          requestAnimationFrame(() => datePicker.focusDateCell());
-          return datePicker;
+          // [custom] focus the text input so the date can be typed right away
+          requestAnimationFrame(() => {
+            const input = portal.querySelector('input');
+            input?.focus();
+            input?.select();
+          });
+          return html`<div class="${datePickerPopupStyle}">
+            ${this.renderDateInput(datePicker, () => abortController.abort())}
+            ${datePicker}
+          </div>`;
         },
       });
       // TODO: use z-index from variable,
@@ -130,7 +151,81 @@ export class DateCell extends BaseCellRenderer<number, number> {
   tempValue$ = signal<Date | undefined>();
 
   format(value?: Date) {
-    return value ? format(value, 'yyyy/MM/dd') : '';
+    // [custom] display format is defined in core/utils/date-format.ts
+    return value ? formatDisplayDate(value) : '';
+  }
+
+  /**
+   * [custom] Text box above the calendar to type a date (DD.MM.YYYY).
+   * - typing a valid date moves the calendar to it
+   * - Enter saves and closes; an empty box clears the date
+   * - Escape closes
+   */
+  private renderDateInput(datePicker: DatePicker, close: () => void) {
+    const initial = this.tempValue$.value
+      ? formatDisplayDate(this.tempValue$.value)
+      : '';
+    const onInput = (e: Event) => {
+      const input = e.target as HTMLInputElement;
+      const text = input.value;
+      const date = parseDateInput(text);
+      input.classList.toggle(dateInputInvalidStyle, !!text.trim() && !date);
+      if (date) {
+        this.tempValue$.value = date;
+        datePicker.value = date.getTime();
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      // keep keys away from the table's own shortcuts
+      e.stopPropagation();
+      if (e.isComposing) return;
+      const input = e.target as HTMLInputElement;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+          this.tempValue$.value = undefined;
+          close();
+          return;
+        }
+        const date = parseDateInput(text);
+        if (!date) {
+          input.classList.add(dateInputInvalidStyle);
+          return;
+        }
+        this.tempValue$.value = date;
+        close();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      }
+    };
+    // when a day is clicked in the calendar, show it in the text box too
+    const prevOnChange = datePicker.onChange;
+    datePicker.onChange = (date: Date) => {
+      prevOnChange?.(date);
+      const input = datePicker.parentElement?.querySelector('input');
+      if (input) {
+        input.value = formatDisplayDate(date);
+        input.classList.remove(dateInputInvalidStyle);
+      }
+    };
+    const prevOnClear = datePicker.onClear;
+    datePicker.onClear = () => {
+      prevOnClear?.();
+      const input = datePicker.parentElement?.querySelector('input');
+      if (input) input.value = '';
+    };
+    return html`<input
+      class="${dateInputStyle}"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="${DATE_INPUT_PLACEHOLDER}"
+      .value=${initial}
+      @input=${onInput}
+      @keydown=${onKeyDown}
+    />`;
   }
 
   formattedTempValue$ = computed(() => {

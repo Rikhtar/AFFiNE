@@ -1,9 +1,9 @@
 import { format } from 'date-fns/format';
-import { parse } from 'date-fns/parse';
 import zod from 'zod';
 
 import { t } from '../../core/logical/type-presets.js';
 import { propertyType } from '../../core/property/property-config.js';
+import { parseDateInput } from '../../core/utils/date-format.js';
 export const datePropertyType = propertyType('date');
 export const datePropertyModelConfig = datePropertyType.modelConfig({
   name: 'Date',
@@ -21,8 +21,9 @@ export const datePropertyModelConfig = datePropertyType.modelConfig({
     default: () => null,
     toString: ({ value }) => (value != null ? format(value, 'yyyy-MM-dd') : ''),
     fromString: ({ value }) => {
-      const date = parse(value, 'yyyy-MM-dd', new Date());
-      return { value: +date };
+      // [custom] accept DD.MM.YYYY and other common formats when pasting
+      const date = parseDateInput(value);
+      return { value: date ? date.getTime() : null };
     },
     toJson: ({ value }) => value,
     fromJson: ({ value }) => value,
