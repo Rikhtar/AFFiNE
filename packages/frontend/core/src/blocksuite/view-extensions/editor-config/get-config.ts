@@ -3,11 +3,17 @@ import {
   createToolbarMoreMenuConfig,
 } from '@affine/core/blocksuite/view-extensions/editor-config/toolbar';
 import { WorkspaceServerService } from '@affine/core/modules/cloud';
+import { DocsService } from '@affine/core/modules/doc';
 import { EditorSettingService } from '@affine/core/modules/editor-setting';
 import { ToolbarMoreMenuConfigExtension } from '@blocksuite/affine/components/toolbar';
-import { EditorSettingExtension } from '@blocksuite/affine/shared/services';
+import {
+  DuplicateDocExtension,
+  EditorSettingExtension,
+} from '@blocksuite/affine/shared/services';
 import type { ExtensionType } from '@blocksuite/store';
 import type { FrameworkProvider } from '@toeverything/infra';
+
+import { duplicateDocsDeep } from './deep-duplicate';
 
 export function getEditorConfigExtension(
   framework: FrameworkProvider
@@ -24,5 +30,11 @@ export function getEditorConfigExtension(
     ToolbarMoreMenuConfigExtension(createToolbarMoreMenuConfig(framework)),
 
     createCustomToolbarExtension(editorSettingService.editorSetting, baseUrl),
+
+    // [custom] lets toolbar "Duplicate" copy linked pages and their sub-pages
+    DuplicateDocExtension({
+      duplicateDocs: docIds =>
+        duplicateDocsDeep(framework.get(DocsService), docIds),
+    }),
   ].flat();
 }

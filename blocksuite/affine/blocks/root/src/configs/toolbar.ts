@@ -37,7 +37,6 @@ import {
   copySelectedModelsCommand,
   deleteSelectedModelsCommand,
   draftSelectedModelsCommand,
-  duplicateSelectedModelsCommand,
   getBlockSelectionsCommand,
   getImageSelectionsCommand,
   getSelectedBlocksCommand,
@@ -64,14 +63,16 @@ import {
   LinkedPageIcon,
   TeXIcon,
 } from '@blocksuite/icons/lit';
-import {
-  type BlockComponent,
-  BlockSelection,
-  BlockViewIdentifier,
-} from '@blocksuite/std';
+import { type BlockComponent, BlockViewIdentifier } from '@blocksuite/std';
 import { toDraftModel } from '@blocksuite/store';
 import { html } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
+
+import {
+  duplicateBlocksKeepingLinks,
+  duplicateBlocksWithPages,
+  selectionHasPageLink,
+} from './duplicate-linked-page';
 
 const conversionsActionGroup = {
   id: 'a.conversions',
@@ -414,36 +415,23 @@ export const builtinToolbarConfig = {
           id: 'duplicate',
           label: 'Duplicate',
           icon: DuplicateIcon(),
-          run({ chain, store, selection }) {
-            store.captureSync();
-
-            const [ok, { selectedBlocks = [] }] = chain
-              .pipe(getTextSelectionCommand)
-              .pipe(getSelectedBlocksCommand, {
-                types: ['text'],
-                mode: 'highest',
-              })
-              .run();
-
-            // If text selection exists, convert to block selection
-            if (ok && selectedBlocks.length) {
-              selection.setGroup(
-                'note',
-                selectedBlocks.map(block =>
-                  selection.create(BlockSelection, {
-                    blockId: block.model.id,
-                  })
-                )
-              );
+          // [custom] lines with a page link: also copy the linked page
+          run(ctx) {
+            if (selectionHasPageLink(ctx)) {
+              duplicateBlocksWithPages(ctx);
+            } else {
+              duplicateBlocksKeepingLinks(ctx);
             }
-
-            chain
-              .pipe(getSelectedModelsCommand, {
-                types: ['block', 'image'],
-                mode: 'highest',
-              })
-              .pipe(duplicateSelectedModelsCommand)
-              .run();
+          },
+        },
+        {
+          // [custom] AFFiNE's original Duplicate, only shown for page links
+          id: 'duplicate-link',
+          label: 'Duplicate Link',
+          icon: DuplicateIcon(),
+          when: ctx => selectionHasPageLink(ctx),
+          run(ctx) {
+            duplicateBlocksKeepingLinks(ctx);
           },
         },
       ],
