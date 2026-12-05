@@ -13,8 +13,10 @@ import {
   map,
   mergeMap,
   Observable,
+  of,
 } from 'rxjs';
 
+import type { PageLockService } from '../../page-lock';
 import type { WorkspaceService } from '../../workspace';
 import type {
   DocPermissionActions,
@@ -27,7 +29,9 @@ export class GuardService extends Service {
   constructor(
     private readonly guardStore: GuardStore,
     private readonly workspaceService: WorkspaceService,
-    private readonly workspacePermissionService: WorkspacePermissionService
+    private readonly workspacePermissionService: WorkspacePermissionService,
+    // [custom] locked pages can't be edited until unlocked
+    private readonly pageLockService: PageLockService
   ) {
     super();
   }
@@ -67,6 +71,11 @@ export class GuardService extends Service {
       new Observable(subscriber => {
         let prev: boolean | undefined = undefined;
 
+        // [custom] a locked page blocks editing (also for admins)
+        const lockBlocked$: Observable<boolean> =
+          docId && action === 'Doc_Update'
+            ? this.pageLockService.editBlocked$(docId).asObservable()
+            : of(false);
         const subscription = combineLatest([
           (docId
             ? this.docPermissions$.pipe(
@@ -76,8 +85,17 @@ export class GuardService extends Service {
             Record<string, boolean>
           >,
           this.isAdmin$,
-        ]).subscribe(([permissions, isAdmin]) => {
+          lockBlocked$,
+        ]).subscribe(([permissions, isAdmin, lockBlocked]) => {
+          if (lockBlocked) {
+            if (prev !== false) {
+              prev = false;
+              subscriber.next(false);
+            }
+            return;
+          }
           if (isAdmin) {
+            prev = true;
             return subscriber.next(true);
           }
           const current = permissions[action] ?? undefined;
@@ -100,6 +118,15 @@ export class GuardService extends Service {
     ...args: T extends DocPermissionActions ? [string] : []
   ): Promise<boolean> {
     const docId = args[0];
+
+    // [custom] a locked page blocks editing (also for admins)
+    if (
+      docId &&
+      action === 'Doc_Update' &&
+      this.pageLockService.editBlocked$(docId).value
+    ) {
+      return false;
+    }
 
     if (this.isAdmin$.value === null) {
       await this.workspacePermissionService.permission.waitForRevalidation();

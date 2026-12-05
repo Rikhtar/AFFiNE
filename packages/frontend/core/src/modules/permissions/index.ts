@@ -16,6 +16,7 @@ import { type Framework } from '@toeverything/infra';
 
 import { WorkspaceServerService } from '../cloud/services/workspace-server';
 import { DocScope, DocService } from '../doc';
+import { PageLockService } from '../page-lock';
 import { NbstoreService } from '../storage';
 import {
   WorkspaceLocalState,
@@ -59,6 +60,8 @@ export function configurePermissionsModule(framework: Framework) {
       GuardStore,
       WorkspaceService,
       WorkspacePermissionService,
+      // [custom] page lock
+      PageLockService,
     ])
     .store(GuardStore, [
       WorkspaceService,

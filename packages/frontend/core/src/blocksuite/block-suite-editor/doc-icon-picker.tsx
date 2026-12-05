@@ -45,13 +45,17 @@ export const DocIconPicker = ({
   const shouldShowAddIconOption = settings.displayAddIconOption;
 
   if (readonly) {
+    // [custom] keep the icon lined up with the page (as when editing);
+    // read-only pages are common now that pages can be locked
     return isPlaceholder ? null : (
-      <div
-        className={styles.docIconPickerTrigger}
-        data-icon-type={icon?.icon?.type}
-      >
-        <IconRenderer data={icon.icon} />
-      </div>
+      <TitleContainer hasIcon>
+        <div
+          className={styles.docIconPickerTrigger}
+          data-icon-type={icon?.icon?.type}
+        >
+          <IconRenderer data={icon.icon} />
+        </div>
+      </TitleContainer>
     );
   }
 

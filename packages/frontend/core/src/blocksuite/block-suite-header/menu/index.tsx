@@ -12,6 +12,7 @@ import { useBlockSuiteMetaHelper } from '@affine/core/components/hooks/affine/us
 import { useEnableCloud } from '@affine/core/components/hooks/affine/use-enable-cloud';
 import { useExportPage } from '@affine/core/components/hooks/affine/use-export-page';
 import { Export, MoveToTrash } from '@affine/core/components/page-list';
+import { PageLockMenuItem } from '@affine/core/components/page-lock/page-lock';
 import { IsFavoriteIcon } from '@affine/core/components/pure/icons';
 import { useDetailPageHeaderResponsive } from '@affine/core/desktop/pages/workspace/detail-page/use-header-responsive';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
@@ -427,6 +428,8 @@ const PageHeaderMenuItem = ({
       <MenuSeparator />
       {/* [custom] choose the page AFFiNE opens on start */}
       <HomePageMenuItem docId={pageId} />
+      {/* [custom] lock the page against accidental edits */}
+      <PageLockMenuItem docId={pageId} />
       {!isJournal && (
         <MenuItem
           prefixIcon={<DuplicateIcon />}

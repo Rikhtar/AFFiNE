@@ -14,6 +14,7 @@ import { DetailPageHeaderPresentButton } from '@affine/core/blocksuite/block-sui
 import { BlocksuiteHeaderTitle } from '@affine/core/blocksuite/block-suite-header/title';
 import { EditorModeSwitch } from '@affine/core/blocksuite/block-suite-mode-switch';
 import { useRegisterCopyLinkCommands } from '@affine/core/components/hooks/affine/use-register-copy-link-commands';
+import { PageLockButton } from '@affine/core/components/page-lock/page-lock';
 import { HeaderDivider } from '@affine/core/components/pure/header';
 import { DocService } from '@affine/core/modules/doc';
 import { DocDisplayMetaService } from '@affine/core/modules/doc-display-meta';
@@ -109,6 +110,8 @@ export function JournalPageHeader({ page, workspace }: PageHeaderProps) {
       </div>
       <TemplateMark className={styles.journalTemplateMark} />
       {hideToday ? null : <JournalTodayButton />}
+      {/* [custom] page lock */}
+      <PageLockButton docId={page.id} />
       <HeaderDivider />
       <PageHeaderMenuButton
         isJournal
@@ -165,6 +168,8 @@ export function NormalPageHeader({ page, workspace }: PageHeaderProps) {
             <InfoButton docId={page.id} />
           </>
         )}
+        {/* [custom] page lock */}
+        <PageLockButton docId={page.id} />
         <PageHeaderMenuButton
           rename={onRename}
           page={page}

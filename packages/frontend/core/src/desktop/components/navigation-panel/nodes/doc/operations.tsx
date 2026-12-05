@@ -11,6 +11,7 @@ import { HomePageMenuItem } from '@affine/core/components/home-page/home-page-me
 import { useAppSettingHelper } from '@affine/core/components/hooks/affine/use-app-setting-helper';
 import { useBlockSuiteMetaHelper } from '@affine/core/components/hooks/affine/use-block-suite-meta-helper';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
+import { PageLockMenuItem } from '@affine/core/components/page-lock/page-lock';
 import { IsFavoriteIcon } from '@affine/core/components/pure/icons';
 import { DocsService } from '@affine/core/modules/doc';
 import { CompatibleFavoriteItemsAdapter } from '@affine/core/modules/favorite';
@@ -203,6 +204,11 @@ export const useNavigationPanelDocNodeOperations = (
         // [custom] choose the page AFFiNE opens on start
         index: 99,
         view: <HomePageMenuItem docId={docId} />,
+      },
+      {
+        // [custom] lock the page against accidental edits
+        index: 99,
+        view: <PageLockMenuItem docId={docId} />,
       },
       {
         index: 99,

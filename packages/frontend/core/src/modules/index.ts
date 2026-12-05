@@ -47,6 +47,7 @@ import { configureNavigationPanelModule } from './navigation-panel';
 import { configureNotificationModule } from './notification';
 import { configureOpenInApp } from './open-in-app';
 import { configureOrganizeModule } from './organize';
+import { configurePageLockModule } from './page-lock';
 import { configurePaywallModule } from './paywall';
 import { configurePDFModule } from './pdf';
 import { configurePeekViewModule } from './peek-view';
@@ -127,6 +128,8 @@ export function configureCommonModules(framework: Framework) {
   configureTemplateDocModule(framework);
   // [custom] home page setting
   configureHomePageModule(framework);
+  // [custom] page lock
+  configurePageLockModule(framework);
   configureBlobManagementModule(framework);
   configureMediaModule(framework);
   configureImportClipperModule(framework);
