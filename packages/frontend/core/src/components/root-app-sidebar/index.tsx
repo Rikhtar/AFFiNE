@@ -13,6 +13,7 @@ import { ExternalMenuLinkItem } from '@affine/core/modules/app-sidebar/views/men
 import { AuthService, ServerService } from '@affine/core/modules/cloud';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import { FeatureFlagService } from '@affine/core/modules/feature-flag';
+import { HomePageService } from '@affine/core/modules/home-page';
 import { CMDKQuickSearchService } from '@affine/core/modules/quicksearch/services/cmdk';
 import type { Workspace } from '@affine/core/modules/workspace';
 import { useI18n } from '@affine/i18n';
@@ -21,6 +22,7 @@ import type { Store } from '@blocksuite/affine/store';
 import {
   AiOutlineIcon,
   AllDocsIcon,
+  HomeIcon,
   ImportIcon,
   JournalIcon,
   SettingsIcon,
@@ -67,6 +69,26 @@ export type RootAppSidebarProps = {
     trash: (workspaceId: string) => string;
     shared: (workspaceId: string) => string;
   };
+};
+
+// [custom] sidebar link to the chosen home page (hidden when none is set)
+const HomeButton = () => {
+  const { workbenchService, homePageService } = useServices({
+    WorkbenchService,
+    HomePageService,
+  });
+  const homePageId = useLiveData(homePageService.homePageId$);
+  const active = useLiveData(
+    workbenchService.workbench.location$.selector(
+      location => !!homePageId && location.pathname === `/${homePageId}`
+    )
+  );
+  if (!homePageId) return null;
+  return (
+    <MenuLinkItem icon={<HomeIcon />} active={active} to={`/${homePageId}`}>
+      <span data-testid="custom-home-page">Home</span>
+    </MenuLinkItem>
+  );
 };
 
 const AllDocsButton = () => {
@@ -211,6 +233,7 @@ export const RootAppSidebar = memo((): ReactElement => {
           />
           <AddPageButton />
         </div>
+        <HomeButton />
         <AllDocsButton />
         <AppSidebarJournalButton />
         {sessionStatus === 'authenticated' && <NotificationButton />}

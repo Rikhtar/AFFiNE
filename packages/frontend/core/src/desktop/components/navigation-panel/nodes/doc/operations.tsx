@@ -7,6 +7,7 @@ import {
 } from '@affine/component';
 import { usePageHelper } from '@affine/core/blocksuite/block-suite-page-list/utils';
 import { Guard } from '@affine/core/components/guard';
+import { HomePageMenuItem } from '@affine/core/components/home-page/home-page-menu-item';
 import { useAppSettingHelper } from '@affine/core/components/hooks/affine/use-app-setting-helper';
 import { useBlockSuiteMetaHelper } from '@affine/core/components/hooks/affine/use-block-suite-meta-helper';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
@@ -197,6 +198,11 @@ export const useNavigationPanelDocNodeOperations = (
             )}
           </Guard>
         ),
+      },
+      {
+        // [custom] choose the page AFFiNE opens on start
+        index: 99,
+        view: <HomePageMenuItem docId={docId} />,
       },
       {
         index: 99,

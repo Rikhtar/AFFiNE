@@ -36,7 +36,8 @@ import { AppContainer } from '../../components/app-container';
  * - initCloud: boolean, if true, when user is logged in, create a cloud workspace
  */
 export const Component = ({
-  defaultIndexRoute = 'all',
+  // [custom] start on the home page (falls back to All docs)
+  defaultIndexRoute = 'home',
   children,
   fallback,
   createErrorFallback,

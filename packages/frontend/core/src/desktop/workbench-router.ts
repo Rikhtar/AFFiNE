@@ -6,6 +6,11 @@ export const workbenchRoutes = [
     lazy: () => import('./pages/workspace/chat/index'),
   },
   {
+    // [custom] opens the chosen home page (or All docs)
+    path: '/home',
+    lazy: () => import('./pages/workspace/home-page'),
+  },
+  {
     path: '/all',
     lazy: () => import('./pages/workspace/all-page/all-page'),
   },

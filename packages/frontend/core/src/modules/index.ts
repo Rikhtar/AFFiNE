@@ -32,6 +32,7 @@ import { configureExplorerIconModule } from './explorer-icon';
 import { configureFavoriteModule } from './favorite';
 import { configureFeatureFlagModule } from './feature-flag';
 import { configureGlobalContextModule } from './global-context';
+import { configureHomePageModule } from './home-page';
 import { configureI18nModule } from './i18n';
 import { configureIconPickerModule } from './icon-picker';
 import { configureImportModule } from './import';
@@ -124,6 +125,8 @@ export function configureCommonModules(framework: Framework) {
   configureAIToolsConfigModule(framework);
   configureAIModelModule(framework);
   configureTemplateDocModule(framework);
+  // [custom] home page setting
+  configureHomePageModule(framework);
   configureBlobManagementModule(framework);
   configureMediaModule(framework);
   configureImportClipperModule(framework);

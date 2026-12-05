@@ -7,6 +7,7 @@ import {
 } from '@affine/component/ui/menu';
 import { PageHistoryModal } from '@affine/core/components/affine/page-history-modal';
 import { useGuard } from '@affine/core/components/guard';
+import { HomePageMenuItem } from '@affine/core/components/home-page/home-page-menu-item';
 import { useBlockSuiteMetaHelper } from '@affine/core/components/hooks/affine/use-block-suite-meta-helper';
 import { useEnableCloud } from '@affine/core/components/hooks/affine/use-enable-cloud';
 import { useExportPage } from '@affine/core/components/hooks/affine/use-export-page';
@@ -424,6 +425,8 @@ const PageHeaderMenuItem = ({
         {t['com.affine.history.view-history-version']()}
       </MenuItem>
       <MenuSeparator />
+      {/* [custom] choose the page AFFiNE opens on start */}
+      <HomePageMenuItem docId={pageId} />
       {!isJournal && (
         <MenuItem
           prefixIcon={<DuplicateIcon />}
