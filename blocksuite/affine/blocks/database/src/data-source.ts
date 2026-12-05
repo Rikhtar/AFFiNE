@@ -39,8 +39,10 @@ import {
   deleteView,
   duplicateView,
   getCell,
+  getCellExtra,
   getProperty,
   moveViewTo,
+  setCellExtra,
   updateCell,
   updateCells,
   updateProperty,
@@ -263,6 +265,27 @@ export class DatabaseBlockDataSource extends DataSourceBase {
         }
       },
     });
+  }
+
+  // [custom] extra values next to a cell value (e.g. a date's end date)
+  override cellExtraGet(
+    rowId: string,
+    propertyId: string,
+    key: string
+  ): unknown {
+    return getCellExtra(this._model, rowId, propertyId, key);
+  }
+
+  override cellExtraSet(
+    rowId: string,
+    propertyId: string,
+    key: string,
+    value: unknown
+  ): void {
+    if (!this._model.props.columns$.value.some(v => v.id === propertyId)) {
+      return;
+    }
+    setCellExtra(this._model, rowId, propertyId, key, value);
   }
 
   cellValueGet(rowId: string, propertyId: string): unknown {

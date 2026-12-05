@@ -167,11 +167,61 @@ export function updateCell(
       model.props.cells[rowId] = Object.create(null);
     }
     if (model.props.cells[rowId]) {
+      // [custom] keep a date's end date when only the start date changes
+      // (dropped when the date is cleared)
+      const endValue = (
+        model.props.cells[rowId][columnId] as { endValue?: unknown } | undefined
+      )?.endValue;
       model.props.cells[rowId][columnId] = {
         columnId: columnId,
         value: cell.value,
+        ...(endValue != null && cell.value != null ? { endValue } : {}),
       };
     }
+  });
+}
+
+/**
+ * [custom] Read / write an extra value stored next to a cell's value,
+ * e.g. the end date of a date range (key "endValue").
+ */
+export function getCellExtra(
+  model: DatabaseBlockModel,
+  rowId: string,
+  columnId: string,
+  key: string
+): unknown {
+  const cell = model.props.cells$.value[rowId]?.[columnId] as
+    | Record<string, unknown>
+    | undefined;
+  return cell?.[key];
+}
+
+export function setCellExtra(
+  model: DatabaseBlockModel,
+  rowId: string,
+  columnId: string,
+  key: string,
+  value: unknown
+) {
+  if (key === 'columnId' || key === 'value') return;
+  const row = model.props.cells[rowId];
+  const cell = row?.[columnId];
+  if (!row || !cell) return;
+  model.store.transact(() => {
+    const next: Record<string, unknown> = {
+      columnId: cell.columnId,
+      value: cell.value,
+    };
+    for (const [k, v] of Object.entries(cell)) {
+      if (k !== 'columnId' && k !== 'value') next[k] = v;
+    }
+    if (value == null) {
+      delete next[key];
+    } else {
+      next[key] = value;
+    }
+    row[columnId] = next as typeof cell;
   });
 }
 

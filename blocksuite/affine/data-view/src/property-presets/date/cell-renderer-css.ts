@@ -41,17 +41,17 @@ export const datePickerPopupStyle = css({
   background: 'var(--affine-background-overlay-panel-color)',
   borderRadius: '12px',
   boxShadow: 'var(--affine-menu-shadow)',
-  '& > input': {
-    margin: '0 20px',
-    width: 'calc(100% - 40px)',
-  },
+  // horizontal space used by the boxes and the switch row
+  '--dv-date-editor-x': '20px',
 });
 
 // [custom] text box for typing a date
 export const dateInputStyle = css({
   boxSizing: 'border-box',
-  width: '100%',
-  marginBottom: '8px',
+  // share the row's width instead of growing the popup
+  flex: '1 1 0',
+  minWidth: 0,
+  width: 0,
   height: '30px',
   padding: '0 8px',
   border: '1px solid var(--affine-border-color)',
@@ -68,4 +68,37 @@ export const dateInputStyle = css({
 
 export const dateInputInvalidStyle = css({
   borderColor: 'var(--affine-error-color) !important',
+});
+
+// [custom] start / end boxes row
+export const dateRangeInputsStyle = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  padding: '0 var(--dv-date-editor-x, 0px)',
+});
+
+export const dateRangeArrowStyle = css({
+  flexShrink: 0,
+  color: 'var(--affine-text-secondary-color)',
+  fontSize: '14px',
+});
+
+// [custom] "End date" switch row
+export const dateRangeToggleStyle = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '0 var(--dv-date-editor-x, 0px)',
+  fontFamily: baseTheme.fontSansFamily,
+  fontSize: '14px',
+  color: 'var(--affine-text-primary-color)',
+  userSelect: 'none',
+});
+
+// [custom] the editor element lays out its parts in a column
+export const dateRangeEditorStyle = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
 });

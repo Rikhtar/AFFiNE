@@ -27,6 +27,18 @@ export interface DataSource {
   ): ReadonlySignal<unknown | undefined>;
   cellValueChange(rowId: string, propertyId: string, value: unknown): void;
 
+  /**
+   * [custom] Extra values stored next to a cell's value (e.g. a date's end
+   * date). Data sources that don't support them return undefined.
+   */
+  cellExtraGet(rowId: string, propertyId: string, key: string): unknown;
+  cellExtraSet(
+    rowId: string,
+    propertyId: string,
+    key: string,
+    value: unknown
+  ): void;
+
   rows$: ReadonlySignal<string[]>;
   rowAdd(InsertToPosition: InsertToPosition | number): string;
   rowDelete(ids: string[]): void;
@@ -157,6 +169,18 @@ export abstract class DataSourceBase implements DataSource {
   ): ReadonlySignal<unknown | undefined> {
     return computed(() => this.cellValueGet(rowId, propertyId));
   }
+
+  // [custom] not supported by default; the database block overrides these
+  cellExtraGet(_rowId: string, _propertyId: string, _key: string): unknown {
+    return undefined;
+  }
+
+  cellExtraSet(
+    _rowId: string,
+    _propertyId: string,
+    _key: string,
+    _value: unknown
+  ): void {}
 
   get provider() {
     return this.container.provider(DataSourceScope, this.parentProvider);
