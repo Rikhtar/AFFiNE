@@ -1,6 +1,7 @@
 import { NoteConfigExtension } from '@blocksuite/affine-block-note';
 import {
   DefaultTool,
+  EdgelessLegacySlotIdentifier,
   getBgGridGap,
   normalizeWheelDeltaY,
   type SurfaceBlockComponent,
@@ -454,6 +455,21 @@ export class EdgelessRootBlockComponent extends BlockComponent<
     } else {
       this.gfx.tool.setTool(DefaultTool);
     }
+
+    // [custom] read-only can change while the page is open (page lock /
+    // unlock): switch to the hand tool when it turns on, back when it ends
+    this._disposables.add(
+      this.std
+        .get(EdgelessLegacySlotIdentifier)
+        .readonlyUpdated.subscribe(readonly => {
+          this.gfx.selection.clear();
+          if (readonly) {
+            this.gfx.tool.setTool(PanTool, { panning: true });
+          } else {
+            this.gfx.tool.setTool(DefaultTool);
+          }
+        })
+    );
 
     this.gfx.viewport.elementReady.next(this.gfxViewportElm);
 

@@ -523,6 +523,8 @@ export class EdgelessPageKeyboardManager extends PageKeyboardManager {
   private _delete() {
     const edgeless = this.rootComponent;
 
+    // [custom] read-only (e.g. locked) page
+    if (edgeless.store.readonly) return;
     if (edgeless.service.locked) return;
     if (edgeless.service.selection.editing) {
       return;
@@ -556,6 +558,8 @@ export class EdgelessPageKeyboardManager extends PageKeyboardManager {
   private _move(key: string, shift = false) {
     const edgeless = this.rootComponent;
 
+    // [custom] read-only (e.g. locked) page
+    if (edgeless.store.readonly) return;
     if (edgeless.service.locked) return;
     if (edgeless.service.selection.editing) return;
 

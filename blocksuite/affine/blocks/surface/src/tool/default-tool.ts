@@ -283,6 +283,9 @@ export class DefaultTool extends BaseTool {
 
   // oxlint-disable-next-line typescript/no-misused-promises
   override async dragStart(e: PointerEventState) {
+    // [custom] nothing can be moved on a read-only (e.g. locked) page
+    if (this.doc.readonly) return;
+
     const { preventDefaultState, handledByView } =
       this.interactivity?.dispatchEvent('dragstart', e) ?? {};
 

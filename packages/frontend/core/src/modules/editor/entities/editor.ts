@@ -3,6 +3,7 @@ import type { DefaultOpenProperty } from '@affine/core/components/properties';
 import { PresentTool } from '@blocksuite/affine/blocks/frame';
 import { DefaultTool } from '@blocksuite/affine/blocks/surface';
 import type { DocTitle } from '@blocksuite/affine/fragments/doc-title';
+import { PanTool } from '@blocksuite/affine/gfx/pointer';
 import { findCommentedTexts } from '@blocksuite/affine/inlines/comment';
 import type { DocMode, ReferenceParams } from '@blocksuite/affine/model';
 import { HighlightSelection } from '@blocksuite/affine/shared/selection';
@@ -89,6 +90,9 @@ export class Editor extends Entity {
     if (!gfx) return;
     if (!this.isPresenting$.value) {
       gfx.tool.setTool(PresentTool);
+    } else if (gfx.std.store.readonly) {
+      // [custom] read-only (e.g. locked) page: back to the hand tool
+      gfx.tool.setTool(PanTool, { panning: true });
     } else {
       gfx.tool.setTool(DefaultTool);
     }

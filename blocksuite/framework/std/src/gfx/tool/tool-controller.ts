@@ -82,6 +82,9 @@ type AreaBound = IBound & {
   endY: number;
 };
 
+// [custom] tools usable on read-only pages
+const READONLY_TOOLS = new Set(['pan', 'frameNavigator', 'empty']);
+
 export class ToolController extends GfxExtension {
   static override key = 'ToolController';
 
@@ -577,6 +580,12 @@ export class ToolController extends GfxExtension {
     options?: ToolOptions<T>
   ): void => {
     const toolNameStr = toolType.toolName;
+
+    // [custom] on a read-only (e.g. locked) page only looking around is
+    // allowed: hand tool and presentation, no drawing or editing tools
+    if (this.std.store.readonly && !READONLY_TOOLS.has(toolNameStr)) {
+      return;
+    }
 
     const beforeUpdateCtx = this._createBuiltInHookCtx('beforeToolUpdate', {
       toolName: toolNameStr,
