@@ -151,7 +151,8 @@ const CloudWorkSpaceList = ({
     if (currentWorkspaceFlavour === server.id) {
       const otherWorkspace = workspaces.find(w => w.flavour !== server.id);
       if (otherWorkspace) {
-        navigateHelper.openPage(otherWorkspace.id, 'all');
+        // [custom] open that workspace's home page (or All docs)
+        navigateHelper.openPage(otherWorkspace.id, 'home');
       }
     }
   }, [

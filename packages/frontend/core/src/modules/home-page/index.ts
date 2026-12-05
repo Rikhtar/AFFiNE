@@ -39,6 +39,37 @@ export class HomePageService extends Service {
     return docId;
   });
 
+  /**
+   * Work out which page to open on start. Waits until the workspace's
+   * settings and page list have loaded (right after switching workspace
+   * they are still loading), with a time limit so it never hangs.
+   */
+  async resolveHomePage(signal: AbortSignal): Promise<string | undefined> {
+    const timeout = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
+    const wait = <T>(p: Promise<T>) => p.catch(() => undefined);
+
+    // 1. settings loaded (isLoading$ is briefly false before loading starts,
+    //    so also wait for the settings storage to report "ready")
+    await wait(this.isLoading$.waitFor(loading => !loading, timeout));
+    let docId = this.savedDocId$.value;
+    if (!docId) {
+      await wait(this.isReady$.waitFor(ready => ready, timeout));
+      docId = this.savedDocId$.value;
+    }
+    if (!docId || signal.aborted) return undefined;
+
+    // 2. the page must exist and not be in the trash
+    const list = this.docsService.list;
+    await wait(list.doc$(docId).waitFor(record => !!record, timeout));
+    const record = list.doc$(docId).value;
+    if (!record || record.trash$.value) return undefined;
+    return docId;
+  }
+
+  private readonly isReady$ = this.dbService.userdataDB$
+    .map(db => LiveData.from(db.settings.isReady$, false))
+    .flat();
+
   setHomePage(docId: string | undefined) {
     this.dbService.userdataDB$.value.settings.create({
       key: SETTINGS_KEY,

@@ -167,14 +167,16 @@ export const WorkspaceNavigator = ({
       if (document.startViewTransition) {
         document.startViewTransition(() => {
           closeInactiveViews();
-          jumpToPage(workspaceMetadata.id, 'all');
+          // [custom] open that workspace's home page (or All docs)
+          jumpToPage(workspaceMetadata.id, 'home');
           return new Promise(resolve =>
             setTimeout(resolve, 150)
           ); /* start transition after 150ms */
         });
       } else {
         closeInactiveViews();
-        jumpToPage(workspaceMetadata.id, 'all');
+        // [custom] open that workspace's home page (or All docs)
+        jumpToPage(workspaceMetadata.id, 'home');
       }
     },
     [jumpToPage, onSelectWorkspace, workbench]
