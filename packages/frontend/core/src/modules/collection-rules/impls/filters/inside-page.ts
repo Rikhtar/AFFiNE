@@ -1,4 +1,6 @@
-// [custom] "Inside page is / is not <page>" — see modules/page-inside
+// [custom] "Inside page is / is not <page>" — see modules/page-inside.
+// No longer offered in the filter menu; kept so a collection saved with it
+// in build -12 keeps working.
 import type { DocsService } from '@affine/core/modules/doc';
 import {
   collectInsidePages,

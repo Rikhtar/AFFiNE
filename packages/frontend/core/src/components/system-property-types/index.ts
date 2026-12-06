@@ -38,10 +38,7 @@ import {
   EdgelessThemeGroupHeader,
 } from './edgeless-theme';
 import { FavoriteFilterValue } from './favorite';
-import {
-  InsidePageDocListProperty,
-  InsidePageFilterValue,
-} from './inside-page';
+import { InsideHomeDocListProperty } from './inside-page';
 import {
   IntegrationTypeDocListProperty,
   IntegrationTypeFilterValue,
@@ -157,18 +154,12 @@ export const SystemPropertyTypes = {
     },
     filterValue: SharedFilterValue,
   },
-  // [custom] which page(s) a page is inside (= pages linking to it)
+  // [custom] label on pages that are inside the home page (any depth)
   insidePage: {
     icon: LinkedPageIcon,
-    name: 'Inside page',
-    filterMethod: {
-      is: 'com.affine.filter.is',
-      'is-not': 'is not',
-    },
-    filterValue: InsidePageFilterValue,
-    defaultFilter: { method: 'is', value: '' },
+    name: 'In Home page',
     showInDocList: 'stack',
-    docListProperty: InsidePageDocListProperty,
+    docListProperty: InsideHomeDocListProperty,
   },
   edgelessTheme: {
     icon: EdgelessIcon,
