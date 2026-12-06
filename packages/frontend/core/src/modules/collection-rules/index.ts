@@ -3,6 +3,7 @@ import type { Framework } from '@toeverything/infra';
 import { DocsService } from '../doc';
 import { DocsSearchService } from '../docs-search';
 import { FavoriteService } from '../favorite';
+import { PageInsideService } from '../page-inside';
 import { ShareDocsListService } from '../share-doc';
 import { TagService } from '../tag';
 import { WorkspaceScope } from '../workspace';
@@ -15,6 +16,7 @@ import { DocPrimaryModeFilterProvider } from './impls/filters/doc-primary-mode';
 import { EdgelessThemeFilterProvider } from './impls/filters/edgeless-theme';
 import { EmptyJournalFilterProvider } from './impls/filters/empty-journal';
 import { FavoriteFilterProvider } from './impls/filters/favorite';
+import { InsidePageFilterProvider } from './impls/filters/inside-page';
 import { IntegrationTypeFilterProvider } from './impls/filters/integration-type';
 import { JournalFilterProvider } from './impls/filters/journal';
 import { NumberPropertyFilterProvider } from './impls/filters/number';
@@ -107,6 +109,11 @@ export function configureCollectionRulesModule(framework: Framework) {
       [DocsService]
     )
     .impl(FilterProvider('system:trash'), TrashFilterProvider, [DocsService])
+    // [custom] Inside page
+    .impl(FilterProvider('system:insidePage'), InsidePageFilterProvider, [
+      PageInsideService,
+      DocsService,
+    ])
     .impl(FilterProvider('property:date'), DatePropertyFilterProvider, [
       DocsService,
     ])

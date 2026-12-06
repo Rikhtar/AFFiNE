@@ -8,6 +8,7 @@ import {
   FavoriteIcon,
   HistoryIcon,
   IntegrationsIcon,
+  LinkedPageIcon,
   LongerIcon,
   MemberIcon,
   TagIcon,
@@ -37,6 +38,10 @@ import {
   EdgelessThemeGroupHeader,
 } from './edgeless-theme';
 import { FavoriteFilterValue } from './favorite';
+import {
+  InsidePageDocListProperty,
+  InsidePageFilterValue,
+} from './inside-page';
 import {
   IntegrationTypeDocListProperty,
   IntegrationTypeFilterValue,
@@ -151,6 +156,19 @@ export const SystemPropertyTypes = {
       is: 'com.affine.filter.is',
     },
     filterValue: SharedFilterValue,
+  },
+  // [custom] which page(s) a page is inside (= pages linking to it)
+  insidePage: {
+    icon: LinkedPageIcon,
+    name: 'Inside page',
+    filterMethod: {
+      is: 'com.affine.filter.is',
+      'is-not': 'is not',
+    },
+    filterValue: InsidePageFilterValue,
+    defaultFilter: { method: 'is', value: '' },
+    showInDocList: 'stack',
+    docListProperty: InsidePageDocListProperty,
   },
   edgelessTheme: {
     icon: EdgelessIcon,

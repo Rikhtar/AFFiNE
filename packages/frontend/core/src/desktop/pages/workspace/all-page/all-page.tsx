@@ -39,6 +39,7 @@ const DefaultDisplayPreference: {
       'system:updatedAt',
       'system:createdBy',
       'system:tags',
+      'system:insidePage', // [custom]
     ],
     orderBy: {
       type: 'system',
@@ -59,6 +60,7 @@ const DefaultDisplayPreference: {
       'system:updatedAt',
       'system:createdBy',
       'system:tags',
+      'system:insidePage', // [custom]
     ],
     orderBy: {
       type: 'system',
@@ -79,6 +81,7 @@ const DefaultDisplayPreference: {
       'system:updatedAt',
       'system:createdBy',
       'system:tags',
+      'system:insidePage', // [custom]
     ],
     orderBy: {
       type: 'system',
@@ -428,6 +431,19 @@ const useAllDocsOptions = () => {
       const saved = workspaceLocalState.get<ExplorerDisplayPreference>(
         'allDocsDisplayPreference:' + mode
       );
+      // [custom] show the new "Inside page" label once in views saved before
+      // it existed (afterwards it can be switched off in Display as usual)
+      const insideKey = 'custom:insidePageShown:' + mode;
+      if (saved?.displayProperties && !workspaceLocalState.get(insideKey)) {
+        if (!saved.displayProperties.includes('system:insidePage')) {
+          saved.displayProperties = [
+            ...saved.displayProperties,
+            'system:insidePage',
+          ];
+          workspaceLocalState.set('allDocsDisplayPreference:' + mode, saved);
+        }
+        workspaceLocalState.set(insideKey, true);
+      }
       return {
         ...DefaultDisplayPreference[mode],
         ...saved,

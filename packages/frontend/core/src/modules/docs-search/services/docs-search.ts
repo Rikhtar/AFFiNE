@@ -348,6 +348,42 @@ export class DocsSearchService extends Service {
       );
   }
 
+  /**
+   * [custom] Every page link in the workspace: source page id -> ids of the
+   * pages it links to (inline links, page cards, embedded pages). Used by the
+   * "Inside page" filter and label in All docs.
+   */
+  watchAllRefs(): Observable<Map<string, Set<string>>> {
+    return this.indexer
+      .search$(
+        'block',
+        { type: 'exists', field: 'refDocId' },
+        {
+          fields: ['docId', 'ref'],
+          pagination: { limit: Infinity },
+        }
+      )
+      .pipe(
+        map(({ nodes }) => {
+          const graph = new Map<string, Set<string>>();
+          for (const node of nodes) {
+            const sourceId = stringField(node.fields.docId);
+            if (!sourceId) continue;
+            for (const ref of parseIndexedReferences(node.fields.ref).refs) {
+              if (ref.docId === sourceId) continue;
+              let targets = graph.get(sourceId);
+              if (!targets) {
+                targets = new Set();
+                graph.set(sourceId, targets);
+              }
+              targets.add(ref.docId);
+            }
+          }
+          return graph;
+        })
+      );
+  }
+
   watchDatabasesTo(docId: string) {
     const DatabaseAdditionalSchema = z.object({
       databaseName: z.string().optional(),
