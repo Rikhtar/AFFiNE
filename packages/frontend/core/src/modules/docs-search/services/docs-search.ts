@@ -70,8 +70,12 @@ const equalReferenceSets = (
   current: readonly IndexedDocReference[]
 ) => {
   if (previous.length !== current.length) return false;
-  const currentIds = new Set(current.map(reference => reference.docId));
-  return previous.every(reference => currentIds.has(reference.docId));
+  // [custom] order matters too: the sidebar lists subpages in the order they
+  // appear in the page, so a reorder must count as a change (before, the
+  // sidebar only updated after collapsing/expanding the page)
+  return previous.every(
+    (reference, index) => reference.docId === current[index].docId
+  );
 };
 
 export class DocsSearchService extends Service {

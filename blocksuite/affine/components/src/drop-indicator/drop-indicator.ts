@@ -18,6 +18,17 @@ export class DropIndicator extends LitElement {
       pointer-events: none;
       z-index: 2;
     }
+    /* [custom] "drop into this page": outline the whole line */
+    .affine-drop-indicator.box {
+      background: color-mix(
+        in srgb,
+        var(--affine-primary-color) 12%,
+        transparent
+      );
+      border: 2px solid var(--affine-primary-color);
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
   `;
 
   override render() {
@@ -34,7 +45,10 @@ export class DropIndicator extends LitElement {
       zIndex: this.zIndex,
     });
 
-    return html`<div class="affine-drop-indicator" style=${style}></div>`;
+    return html`<div
+      class="affine-drop-indicator ${this.mode === 'box' ? 'box' : ''}"
+      style=${style}
+    ></div>`;
   }
 
   @property({ attribute: false })
@@ -42,6 +56,10 @@ export class DropIndicator extends LitElement {
 
   @state()
   accessor zIndex = 2;
+
+  /** [custom] 'line' = insert here, 'box' = drop into the highlighted page */
+  @property({ attribute: false })
+  accessor mode: 'line' | 'box' = 'line';
 }
 
 declare global {

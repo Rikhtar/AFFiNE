@@ -4,6 +4,7 @@ import {
 } from '@blocksuite/affine-block-embed';
 import { ParagraphBlockComponent } from '@blocksuite/affine-block-paragraph';
 import { DropIndicator } from '@blocksuite/affine-components/drop-indicator';
+import { toast } from '@blocksuite/affine-components/toast';
 import {
   AttachmentBlockModel,
   BookmarkBlockModel,
@@ -13,6 +14,7 @@ import {
   type EmbedCardStyle,
   ListBlockModel,
   NoteBlockModel,
+  NoteDisplayMode,
   RootBlockModel,
 } from '@blocksuite/affine-model';
 import { surfaceRefToEmbed } from '@blocksuite/affine-shared/adapters';
@@ -24,6 +26,7 @@ import {
 import {
   DndApiExtensionIdentifier,
   DocModeProvider,
+  DuplicateDocProvider,
   EmbedIframeService,
   TelemetryProvider,
 } from '@blocksuite/affine-shared/services';
@@ -105,6 +108,53 @@ declare module '@blocksuite/std' {
     blocks: DragBlockPayload;
   }
 }
+
+// [custom] drag a block onto a line that is just a page link (page card or a
+// line containing only a page link) -> move the block into that page.
+type DeltaOp = {
+  insert?: unknown;
+  attributes?: { reference?: { pageId?: string } };
+};
+
+const PAGE_CARD_FLAVOURS = new Set([
+  'affine:embed-linked-doc',
+  'affine:embed-synced-doc',
+]);
+
+/** Page id if the delta is only a page link (spaces around it are fine). */
+const pageIdOfDelta = (delta: DeltaOp[] | undefined): string | null => {
+  if (!delta?.length) return null;
+  let pageId: string | null = null;
+  for (const op of delta) {
+    const refId = op.attributes?.reference?.pageId;
+    if (refId) {
+      if (pageId && pageId !== refId) return null;
+      pageId = refId;
+    } else if (typeof op.insert !== 'string' || op.insert.trim()) {
+      return null;
+    }
+  }
+  return pageId;
+};
+
+const linkedPageIdOfModel = (model: BlockModel): string | null => {
+  const props = model.props as {
+    pageId?: string;
+    text?: { toDelta?: () => DeltaOp[] };
+  };
+  if (PAGE_CARD_FLAVOURS.has(model.flavour)) return props.pageId ?? null;
+  return pageIdOfDelta(props.text?.toDelta?.());
+};
+
+const linkedPageIdOfSnapshot = (block: BlockSnapshot): string | null => {
+  const props = block.props as {
+    pageId?: string;
+    text?: { delta?: DeltaOp[] };
+  };
+  if (PAGE_CARD_FLAVOURS.has(block.flavour)) return props.pageId ?? null;
+  return pageIdOfDelta(props.text?.delta);
+};
+
 export class DragEventWatcher {
   dropIndicator: null | DropIndicator = null;
 
@@ -170,6 +220,105 @@ export class DragEventWatcher {
   ) => {
     this._createDropIndicator();
     this._updateDropIndicator(point, payload, dropPayload, block);
+  };
+
+  /**
+   * [custom] If the pointer is over the middle of a page-link line, dropping
+   * moves the dragged blocks into that page. Returns the page id + line rect.
+   */
+  private readonly _getIntoPageTarget = (
+    point: Point,
+    dragPayload: DragBlockPayload,
+    dropBlock: BlockComponent
+  ): { pageId: string; rect: Rect } | null => {
+    if (this.mode !== 'page') return null;
+    const snapshot = dragPayload?.bsEntity?.snapshot;
+    if (
+      !snapshot?.content.length ||
+      dragPayload.from?.docId !== this.std.store.id ||
+      !this.std.getOptional(DuplicateDocProvider)?.withDocStore
+    ) {
+      return null;
+    }
+    const pageId = linkedPageIdOfModel(dropBlock.model);
+    if (!pageId || pageId === this.std.store.id) return null;
+    if (dragPayload.bsEntity?.modelIds.includes(dropBlock.model.id)) {
+      return null;
+    }
+    // a link to page X can't go inside page X
+    if (snapshot.content.some(b => linkedPageIdOfSnapshot(b) === pageId)) {
+      return null;
+    }
+    const domRect = getRectByBlockComponent(dropBlock);
+    const band = domRect.height * 0.25;
+    if (point.y < domRect.top + band || point.y > domRect.bottom - band) {
+      return null;
+    }
+    return {
+      pageId,
+      rect: Rect.fromLWTH(
+        domRect.left,
+        domRect.width,
+        domRect.top,
+        domRect.height
+      ),
+    };
+  };
+
+  /** [custom] Move the dragged blocks to the end of another page. */
+  private readonly _moveIntoPage = async (
+    dragPayload: DragBlockPayload,
+    pageId: string
+  ) => {
+    const snapshot = dragPayload.bsEntity?.snapshot;
+    const provider = this.std.getOptional(DuplicateDocProvider);
+    if (!snapshot?.content.length || !provider?.withDocStore) return;
+
+    const source = this.std.store;
+    let title = '';
+    try {
+      await provider.withDocStore(pageId, async target => {
+        if (target.readonly) throw new Error('page-locked');
+        const root = target.root;
+        if (!root) throw new Error('page-not-loaded');
+        const note =
+          target
+            .getModelsByFlavour('affine:note')
+            .find(
+              n =>
+                (n as NoteBlockModel).props.displayMode !==
+                NoteDisplayMode.EdgelessOnly
+            ) ?? null;
+        const noteId = note?.id ?? target.addBlock('affine:note', {}, root.id);
+        const noteModel = target.getModelById(noteId);
+        if (!noteModel) throw new Error('page-not-loaded');
+        // keep the block ids (they are removed from this page right after)
+        await target
+          .getTransformer([])
+          .snapshotToSlice(snapshot, target, noteId, noteModel.children.length);
+        title =
+          (
+            root.props as { title?: { toString(): string } }
+          ).title?.toString() ?? '';
+      });
+    } catch (error) {
+      console.error(error);
+      toast(
+        this.std.host,
+        (error as Error)?.message === 'page-locked'
+          ? 'That page is locked, nothing was moved'
+          : "Couldn't move into that page, nothing was moved"
+      );
+      return;
+    }
+
+    source.transact(() => {
+      for (const block of snapshot.content) {
+        const model = source.getModelById(block.id);
+        if (model) source.deleteBlock(model);
+      }
+    });
+    toast(this.std.host, `Moved into "${title || 'Untitled'}"`);
   };
 
   private readonly _getFallbackInsertPlace = (block: BlockModel) => {
@@ -310,6 +459,15 @@ export class DragEventWatcher {
     ) {
       this._resetDropResult();
     } else {
+      // [custom] over the middle of a page link: highlight it (drop = move in)
+      const intoPage = this._getIntoPageTarget(point, dragPayload, dropBlock);
+      if (this.dropIndicator) {
+        this.dropIndicator.mode = intoPage ? 'box' : 'line';
+      }
+      if (intoPage) {
+        if (this.dropIndicator) this.dropIndicator.rect = intoPage.rect;
+        return;
+      }
       const dropResult = this._getDropResult(
         dropBlock,
         dragPayload,
@@ -712,6 +870,12 @@ export class DragEventWatcher {
     point: Point
   ) => {
     this.std.store.captureSync();
+    // [custom] dropped on the middle of a page link: move into that page
+    const intoPage = this._getIntoPageTarget(point, dragPayload, dropBlock);
+    if (intoPage) {
+      this._moveIntoPage(dragPayload, intoPage.pageId).catch(console.error);
+      return;
+    }
     if (this.mode === 'edgeless') {
       this._onEdgelessDrop(dropBlock, dragPayload, dropPayload, point);
     } else {

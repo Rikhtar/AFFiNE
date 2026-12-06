@@ -5,6 +5,7 @@ import {
 import { WorkspaceServerService } from '@affine/core/modules/cloud';
 import { DocsService } from '@affine/core/modules/doc';
 import { EditorSettingService } from '@affine/core/modules/editor-setting';
+import { PageLockService } from '@affine/core/modules/page-lock';
 import { ToolbarMoreMenuConfigExtension } from '@blocksuite/affine/components/toolbar';
 import {
   DuplicateDocExtension,
@@ -13,7 +14,7 @@ import {
 import type { ExtensionType } from '@blocksuite/store';
 import type { FrameworkProvider } from '@toeverything/infra';
 
-import { duplicateDocsDeep } from './deep-duplicate';
+import { duplicateDocsDeep, withLoadedDoc } from './deep-duplicate';
 
 export function getEditorConfigExtension(
   framework: FrameworkProvider
@@ -35,6 +36,18 @@ export function getEditorConfigExtension(
     DuplicateDocExtension({
       duplicateDocs: docIds =>
         duplicateDocsDeep(framework.get(DocsService), docIds),
+      // [custom] drag a block onto a page link -> move it into that page
+      withDocStore: (docId, fn) => {
+        const docsService = framework.get(DocsService);
+        const record = docsService.list.doc$(docId).value;
+        if (!record || record.trash$.value) {
+          return Promise.reject(new Error('page-not-found'));
+        }
+        if (framework.get(PageLockService).editBlocked$(docId).value) {
+          return Promise.reject(new Error('page-locked'));
+        }
+        return withLoadedDoc(docsService, docId, fn);
+      },
     }),
   ].flat();
 }

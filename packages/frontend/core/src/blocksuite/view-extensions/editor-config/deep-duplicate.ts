@@ -62,17 +62,17 @@ const linkPageId = (link: PageLink) =>
   link.kind === 'text' ? link.reference.pageId : link.pageId;
 
 /** Open a page, wait until its content is loaded, run fn, close it. */
-const withLoadedDoc = async <T>(
+export const withLoadedDoc = async <T>(
   docsService: DocsService,
   docId: string,
-  fn: (store: Store) => T
+  fn: (store: Store) => T | Promise<T>
 ): Promise<T> => {
   const { doc, release } = docsService.open(docId);
   try {
     const disposePriorityLoad = doc.addPriorityLoad(10);
     await doc.waitForSyncReady();
     disposePriorityLoad();
-    return fn(doc.blockSuiteDoc);
+    return await fn(doc.blockSuiteDoc);
   } finally {
     release();
   }
