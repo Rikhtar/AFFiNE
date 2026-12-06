@@ -326,3 +326,34 @@ math {
 html[data-image-antialiasing='off'] img {
   image-rendering: pixelated;
 }
+
+/* [custom] put the flag font first in every AFFiNE font list (see fonts.css) */
+:root:root {
+  --affine-font-family:
+    'Twemoji Country Flags', 'Inter', 'Source Sans 3', Poppins, apple-system,
+    BlinkMacSystemFont, 'Helvetica Neue', Tahoma, Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --affine-font-sans-family:
+    'Twemoji Country Flags', 'Inter', 'Source Sans 3', Poppins, apple-system,
+    BlinkMacSystemFont, 'Helvetica Neue', Tahoma, Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --affine-font-serif-family:
+    'Twemoji Country Flags', 'Source Serif 4', 'Noto Serif', serif, 'Cambria',
+    apple-system, BlinkMacSystemFont, 'Helvetica Neue', Tahoma, Arial,
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --affine-font-mono-family:
+    'Twemoji Country Flags', 'Source Code Pro', 'IBM Plex Mono', 'Roboto Mono',
+    'Noto Sans Mono', 'Noto Sans CJK', apple-system, BlinkMacSystemFont,
+    'Helvetica Neue', Tahoma, Arial, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --affine-font-number-family:
+    'Twemoji Country Flags', 'Roboto Mono', 'Noto Sans Mono', apple-system,
+    BlinkMacSystemFont, 'Helvetica Neue', Tahoma, Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --affine-font-code-family:
+    'Twemoji Country Flags', 'IBM Plex Mono', 'Space Mono', Consolas, Menlo,
+    Monaco, Courier, monospace, apple-system, BlinkMacSystemFont,
+    'Helvetica Neue', Tahoma, Arial, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
