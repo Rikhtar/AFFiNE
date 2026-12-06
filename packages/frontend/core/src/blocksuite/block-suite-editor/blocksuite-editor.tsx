@@ -301,8 +301,9 @@ export const BlockSuiteEditor = (props: EditorProps) => {
     }
     const customFontFamily = settings.customFontFamily;
 
+    // [custom] keep the flag font first when a custom font is chosen
     return customFontFamily && fontStyle.key === 'Custom'
-      ? `${customFontFamily}, ${fontStyle.value}`
+      ? `'Twemoji Country Flags', ${customFontFamily}, ${fontStyle.value}`
       : fontStyle.value;
   }, [settings.customFontFamily, settings.fontFamily]);
 

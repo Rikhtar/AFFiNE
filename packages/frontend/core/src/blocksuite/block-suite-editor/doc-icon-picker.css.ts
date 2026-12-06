@@ -7,12 +7,15 @@ export const docIconPickerTrigger = style({
   padding: 2,
   selectors: {
     // [custom] lucide / image icons are shown large too
-    '&[data-icon-type="emoji"], &[data-icon-type="affine-icon"], &[data-icon-type="lucide"], &[data-icon-type="image"]': {
-      fontSize: 60,
-      lineHeight: 1,
-    },
+    '&[data-icon-type="emoji"], &[data-icon-type="affine-icon"], &[data-icon-type="lucide"], &[data-icon-type="image"]':
+      {
+        fontSize: 60,
+        lineHeight: 1,
+      },
     '&[data-icon-type="emoji"]': {
-      fontFamily: 'Inter',
+      // [custom] flag font first so flags aren't shown as letters on Windows
+      fontFamily:
+        "'Twemoji Country Flags', Inter, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'",
     },
     '&::after': {
       display: 'none',
