@@ -27,6 +27,8 @@ export const IconPicker = ({
   onSelect?: (data?: IconData) => void;
 }) => {
   const [activePanel, setActivePanel] = useState<string>('Emoji');
+  // [custom] one search for all tabs: type "car" once, switch tabs, still "car"
+  const [keyword, setKeyword] = useState('');
 
   return (
     <div className={clsx(styles.container, className)} style={{ ...style }}>
@@ -62,18 +64,24 @@ export const IconPicker = ({
       <main className={styles.main}>
         {activePanel === 'Emoji' ? (
           <EmojiPicker
+            keyword={keyword}
+            onKeywordChange={setKeyword}
             onSelect={emoji => {
               onSelect?.({ type: IconType.Emoji, unicode: emoji });
             }}
           />
         ) : activePanel === 'Icons' ? (
           <AffineIconPicker
+            keyword={keyword}
+            onKeywordChange={setKeyword}
             onSelect={(icon, color) => {
               onSelect?.({ type: IconType.AffineIcon, name: icon, color });
             }}
           />
         ) : activePanel === 'Lucide' ? (
           <LucideIconPicker
+            keyword={keyword}
+            onKeywordChange={setKeyword}
             onSelect={(name, color, nodes, style) => {
               onSelect?.({ type: IconType.Lucide, name, color, nodes, style });
             }}

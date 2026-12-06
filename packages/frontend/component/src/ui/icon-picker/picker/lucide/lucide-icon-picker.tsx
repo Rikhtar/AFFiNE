@@ -114,6 +114,8 @@ const useRecent = () => {
 
 export const LucideIconPicker = ({
   onSelect,
+  keyword: sharedKeyword,
+  onKeywordChange,
 }: {
   onSelect?: (
     name: string,
@@ -121,12 +123,17 @@ export const LucideIconPicker = ({
     nodes: LucideNodes,
     style: LucideStyle
   ) => void;
+  // [custom] search text shared by all tabs (set by IconPicker)
+  keyword?: string;
+  onKeywordChange?: (keyword: string) => void;
 }) => {
   const [iconStyle, setIconStyle] = useState<LucideStyle>(savedStyle);
   const [icons, setIcons] = useState<LucideIcons | null>(null);
   const [tags, setTags] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
-  const [keyword, setKeyword] = useState('');
+  const [localKeyword, setLocalKeyword] = useState('');
+  const keyword = sharedKeyword ?? localKeyword;
+  const setKeyword = onKeywordChange ?? setLocalKeyword;
   const [color, setColor] = useState<string>(colorList[5]);
   const [visible, setVisible] = useState(BATCH);
   const [matches, setMatches] = useState<string[]>([]);
@@ -259,6 +266,7 @@ export const LucideIconPicker = ({
         <Input
           value={keyword}
           onChange={setKeyword}
+          autoFocus
           onKeyDown={onSearchKeyDown}
           className={pickerStyles.searchInput}
           preFix={

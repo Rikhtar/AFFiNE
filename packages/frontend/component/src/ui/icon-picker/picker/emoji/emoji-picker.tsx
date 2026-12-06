@@ -22,10 +22,17 @@ const skinList = [
 
 export const EmojiPicker = ({
   onSelect,
+  keyword: sharedKeyword,
+  onKeywordChange,
 }: {
   onSelect?: (emoji: string) => void;
+  // [custom] search text shared by all tabs (set by IconPicker)
+  keyword?: string;
+  onKeywordChange?: (keyword: string) => void;
 }) => {
-  const [keyword, setKeyword] = useState<string>('');
+  const [localKeyword, setLocalKeyword] = useState('');
+  const keyword = sharedKeyword ?? localKeyword;
+  const setKeyword = onKeywordChange ?? setLocalKeyword;
 
   const [skin, setSkin] = useState<number | undefined>(undefined);
   const { add: addRecent, recentEmojis } = useRecentEmojis();
@@ -51,6 +58,7 @@ export const EmojiPicker = ({
         <Input
           value={keyword}
           onChange={setKeyword}
+          autoFocus
           onKeyDown={handleSearchKeyDown}
           className={pickerStyles.searchInput}
           preFix={

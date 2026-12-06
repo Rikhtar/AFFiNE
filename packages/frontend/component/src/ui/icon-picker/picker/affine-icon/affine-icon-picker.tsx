@@ -146,12 +146,19 @@ export const IconColorPicker = ({
 
 export const AffineIconPicker = ({
   onSelect,
+  keyword: sharedKeyword,
+  onKeywordChange,
 }: {
   onSelect?: (icon: string, color: string) => void;
+  // [custom] search text shared by all tabs (set by IconPicker)
+  keyword?: string;
+  onKeywordChange?: (keyword: string) => void;
 }) => {
   const [filteredGroups, setFilteredGroups] =
     useState<typeof iconGroups>(iconGroups);
-  const [keyword, setKeyword] = useState('');
+  const [localKeyword, setLocalKeyword] = useState('');
+  const keyword = sharedKeyword ?? localKeyword;
+  const setKeyword = onKeywordChange ?? setLocalKeyword;
   const [color, setColor] = useState<string>(cssVarV2.block.callout.icon.blue);
 
   const { recentIcons, add: addRecentIcon } = useRecentIcons();
@@ -200,6 +207,7 @@ export const AffineIconPicker = ({
         <Input
           value={keyword}
           onChange={setKeyword}
+          autoFocus
           onKeyDown={handleSearchKeyDown}
           className={pickerStyles.searchInput}
           preFix={
