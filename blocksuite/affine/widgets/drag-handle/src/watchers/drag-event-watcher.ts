@@ -460,7 +460,11 @@ export class DragEventWatcher {
       this._resetDropResult();
     } else {
       // [custom] over the middle of a page link: highlight it (drop = move in)
-      const intoPage = this._getIntoPageTarget(point, dragPayload, dropBlock);
+      const intoPage = this._getIntoPageTarget(
+        point,
+        this._intoPagePayload(dragPayload),
+        dropBlock
+      );
       if (this.dropIndicator) {
         this.dropIndicator.mode = intoPage ? 'box' : 'line';
       }
@@ -871,9 +875,11 @@ export class DragEventWatcher {
   ) => {
     this.std.store.captureSync();
     // [custom] dropped on the middle of a page link: move into that page
-    const intoPage = this._getIntoPageTarget(point, dragPayload, dropBlock);
+    const intoPayload = this._intoPagePayload(dragPayload);
+    const intoPage = this._getIntoPageTarget(point, intoPayload, dropBlock);
+    this._nativeLinkPayload = null;
     if (intoPage) {
-      this._moveIntoPage(dragPayload, intoPage.pageId).catch(console.error);
+      this._moveIntoPage(intoPayload, intoPage.pageId).catch(console.error);
       return;
     }
     if (this.mode === 'edgeless') {
@@ -1482,6 +1488,58 @@ export class DragEventWatcher {
     }
   };
 
+  /**
+   * [custom] Holding and dragging the page link itself (not the ⋮⋮ handle)
+   * starts AFFiNE's "drag a page" drag, which arrives here as a page card with
+   * no source line. Remember the line it started from, so dropping it on the
+   * middle of another page link moves that line into the page.
+   */
+  private _nativeLinkPayload: DragBlockPayload | null = null;
+
+  /** The payload to use for "move into page" checks. */
+  private readonly _intoPagePayload = (dragPayload: DragBlockPayload) =>
+    dragPayload?.from?.docId === this.std.store.id
+      ? dragPayload
+      : (this._nativeLinkPayload ?? dragPayload);
+
+  private _watchNativeLinkDrag() {
+    const host = this.host;
+
+    const onDragStart = (event: DragEvent) => {
+      this._nativeLinkPayload = null;
+      if (this.mode !== 'page' || this.std.store.readonly) return;
+      const el = event.target instanceof Element ? event.target : null;
+      // only when the drag starts on the page link itself
+      if (!el?.closest('affine-reference')) return;
+      const id = el.closest<HTMLElement>('[data-block-id]')?.dataset.blockId;
+      const block = id ? this.std.view.getBlock(id) : null;
+      if (!block || !linkedPageIdOfModel(block.model)) return;
+      const snapshot = this._toSnapshot([block]);
+      if (!snapshot) return;
+      this._nativeLinkPayload = {
+        bsEntity: {
+          type: 'blocks',
+          modelIds: [block.model.id],
+          snapshot,
+        },
+        from: { at: 'blocksuite-editor', docId: this.std.store.id },
+      } as DragBlockPayload;
+    };
+    const onDragEnd = () => {
+      // after the drop handlers have run
+      setTimeout(() => {
+        this._nativeLinkPayload = null;
+      });
+    };
+
+    host.addEventListener('dragstart', onDragStart, true);
+    host.addEventListener('dragend', onDragEnd, true);
+    return () => {
+      host.removeEventListener('dragstart', onDragStart, true);
+      host.removeEventListener('dragend', onDragEnd, true);
+    };
+  }
+
   private readonly _toSnapshot = (
     blocks: (BlockComponent | BlockModel)[],
     selectedGfxElms?: string[]
@@ -1878,6 +1936,9 @@ export class DragEventWatcher {
 
     // used to handle drag move and drop
     disposables.add(this._monitorBlockDrag());
+
+    // [custom] dragging the page link text itself onto another page link
+    disposables.add(this._watchNativeLinkDrag());
 
     disposables.add(
       std.view.viewUpdated.subscribe(payload => {
