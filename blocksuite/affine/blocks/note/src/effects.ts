@@ -5,6 +5,10 @@ import { EdgelessNoteMask } from './components/edgeless-note-mask';
 import { EdgelessNoteShadowMenu } from './components/edgeless-note-shadow-menu';
 import { EdgelessNoteStylePanel } from './components/edgeless-note-style-panel';
 import { EdgelessPageBlockTitle } from './components/edgeless-page-block-title';
+import {
+  CustomColumnBlockComponent,
+  CustomColumnsBlockComponent,
+} from './custom-columns/custom-columns-block';
 import { NoteBlockComponent } from './note-block';
 import {
   AFFINE_EDGELESS_NOTE,
@@ -12,6 +16,9 @@ import {
 } from './note-edgeless-block';
 export function effects() {
   customElements.define('affine-note', NoteBlockComponent);
+  // [custom] two-column layout
+  customElements.define('affine-custom-columns', CustomColumnsBlockComponent);
+  customElements.define('affine-custom-column', CustomColumnBlockComponent);
   customElements.define(AFFINE_EDGELESS_NOTE, EdgelessNoteBlockComponent);
   customElements.define('edgeless-note-mask', EdgelessNoteMask);
   customElements.define('edgeless-note-background', EdgelessNoteBackground);

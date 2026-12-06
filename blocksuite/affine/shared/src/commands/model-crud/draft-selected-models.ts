@@ -28,7 +28,11 @@ export const draftSelectedModelsCommand: Command<
 
     const traverse = (model: DraftModel) => {
       const isDatabase = model.flavour === 'affine:database';
-      const children = isDatabase
+      // [custom] a two-column block always keeps both of its columns (the
+      // columns are layout, not selectable content)
+      const keepAllChildren =
+        isDatabase || model.flavour === 'affine:custom-columns';
+      const children = keepAllChildren
         ? model.children
         : model.children.filter(child => modelMap.has(child.id));
 

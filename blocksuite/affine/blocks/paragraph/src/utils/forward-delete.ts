@@ -36,6 +36,12 @@ export function forwardDelete(std: BlockStdScope) {
   if (!isEnd) return;
   const parent = store.getParent(model);
   if (!parent) return;
+  // [custom] last line of a column: don't pull in the next column's text
+  if (
+    parent.flavour === 'affine:custom-column' &&
+    parent.children.at(-1) === model
+  )
+    return;
 
   const nextSibling = store.getNext(model);
 

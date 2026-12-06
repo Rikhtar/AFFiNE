@@ -2,7 +2,11 @@ import {
   type StoreExtensionContext,
   StoreExtensionProvider,
 } from '@blocksuite/affine-ext-loader';
-import { NoteBlockSchemaExtension } from '@blocksuite/affine-model';
+import {
+  CustomColumnBlockSchemaExtension,
+  CustomColumnsBlockSchemaExtension,
+  NoteBlockSchemaExtension,
+} from '@blocksuite/affine-model';
 import { z } from 'zod';
 
 import {
@@ -27,6 +31,9 @@ export class NoteStoreExtension extends StoreExtensionProvider<
   ) {
     super.setup(context);
     context.register(NoteBlockSchemaExtension);
+    // [custom] two-column layout
+    context.register(CustomColumnsBlockSchemaExtension);
+    context.register(CustomColumnBlockSchemaExtension);
     if (options?.mode === 'edgeless') {
       context.register(EdgelessNoteBlockAdapterExtensions);
     } else {

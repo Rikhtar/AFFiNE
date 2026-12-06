@@ -47,6 +47,15 @@ export const ParagraphKeymapExtension = KeymapExtension(
         )
           return;
 
+        // [custom] first plain line of a column: the columns keymap decides
+        // (it must not merge into the other column / text above)
+        if (
+          model.parent?.flavour === 'affine:custom-column' &&
+          model.parent.children[0] === model &&
+          model.props.type === 'text'
+        )
+          return;
+
         const event = ctx.get('defaultState').event;
         event.preventDefault();
 

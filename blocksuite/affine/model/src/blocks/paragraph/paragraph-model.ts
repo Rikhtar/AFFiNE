@@ -44,6 +44,7 @@ export const ParagraphBlockSchema = defineBlockSchema({
     role: 'content',
     parent: [
       'affine:note',
+      'affine:custom-column', // [custom] two-column layout
       'affine:database',
       'affine:paragraph',
       'affine:list',
