@@ -12,6 +12,7 @@ import {
 import { PointLocation, SVGPathBuilder } from '@blocksuite/global/gfx';
 
 import { isConnectorWithLabel } from '../connector-manager';
+import { connectorDash } from './dash-pattern';
 import { DEFAULT_ARROW_SIZE } from './utils';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -371,10 +372,14 @@ export const connectorBaseDomRenderer = (
   path.setAttribute('d', pathData);
   path.setAttribute('stroke', strokeColor);
   path.setAttribute('stroke-width', String(strokeWidth));
-  if (strokeStyle === 'dash') {
-    path.setAttribute('stroke-dasharray', '12,12');
+  // [custom] dash / dot / long-dash patterns
+  const dash = connectorDash(strokeStyle, strokeWidth);
+  if (dash.dashArray) {
+    path.setAttribute('stroke-dasharray', dash.dashArray.join(','));
+    path.setAttribute('stroke-linecap', dash.lineCap);
   } else {
     path.removeAttribute('stroke-dasharray');
+    path.removeAttribute('stroke-linecap');
   }
   if (startMarkerId) {
     path.setAttribute('marker-start', `url(#${startMarkerId})`);

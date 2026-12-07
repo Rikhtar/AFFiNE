@@ -45,6 +45,9 @@ export enum StrokeStyle {
   Dash = 'dash',
   None = 'none',
   Solid = 'solid',
+  // [custom] Mural-style line patterns (used by lines/connectors)
+  Dot = 'dot',
+  LongDash = 'long-dash',
 }
 
 export const StrokeStyleSchema = z.nativeEnum(StrokeStyle);

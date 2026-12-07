@@ -17,6 +17,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 
 **Whiteboard (Edgeless)**
 - **Shift for straight lines** — hold **Shift** while drawing a line/connector, or while dragging the start/end of an existing one, to keep it at 0°, 45° or 90° (horizontal, vertical or diagonal).
+- **More line styles** (Mural-style) — besides Solid and Dash, lines can be **Dotted** or **Long dash** (line toolbar → stroke style). All styles work with every thickness.
 
 **Writing**
 - **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
@@ -47,12 +48,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-20` (7 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-21` (7 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-21` | 7 Dec 2026 | Dotted and Long dash line styles on the whiteboard |
 | `-20` | 7 Dec 2026 | Shift straight lines also when dragging the start/end of an existing line |
 | `-19` | 7 Dec 2026 | Hold Shift for straight (0°/45°/90°) lines on the whiteboard |
 | `-18` | 7 Dec 2026 | `/` menu says *New Page* / *Linked Page* |
@@ -66,7 +68,7 @@ Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (t
 
 ## 📝 Good to know
 - Made for the **web app in the browser** (desktop layout). The official desktop and mobile apps don't include these changes.
-- Some features store extra information that **only this version understands** (columns, progress blocks, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
+- Some features store extra information that **only this version understands** (columns, progress blocks, dotted/long-dash lines, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
 - A page counts as "inside" another page when that page links to it — the same rule AFFiNE's sidebar uses.
 - Columns are fixed 50/50 and can't be placed inside callouts or lists.
 - Every change in the code is marked with a `[custom]` comment.

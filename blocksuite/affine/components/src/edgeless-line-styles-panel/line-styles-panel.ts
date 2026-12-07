@@ -1,7 +1,7 @@
 import { LineWidth, StrokeStyle } from '@blocksuite/affine-model';
 import { WithDisposable } from '@blocksuite/global/lit';
 import { BanIcon, DashLineIcon, StraightLineIcon } from '@blocksuite/icons/lit';
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
@@ -26,6 +26,35 @@ const LINE_STYLE_LIST = [
     key: 'Dash',
     value: StrokeStyle.Dash,
     icon: DashLineIcon(),
+  },
+  // [custom] Mural-style patterns
+  {
+    key: 'Dotted',
+    value: StrokeStyle.Dot,
+    icon: html`<svg
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      ${[3, 7, 11, 15, 19].map(
+        x => svg`<rect x=${x} y="11" width="2" height="2"></rect>`
+      )}
+    </svg>`,
+  },
+  {
+    key: 'Long dash',
+    value: StrokeStyle.LongDash,
+    icon: html`<svg
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <rect x="2" y="11" width="4" height="2"></rect>
+      <rect x="10" y="11" width="4" height="2"></rect>
+      <rect x="18" y="11" width="4" height="2"></rect>
+    </svg>`,
   },
   {
     key: 'None',

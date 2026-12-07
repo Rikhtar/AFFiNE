@@ -27,6 +27,7 @@ import {
 import { deltaInsertsToChunks } from '@blocksuite/std/inline';
 
 import { isConnectorWithLabel } from '../connector-manager';
+import { type ConnectorDash, connectorDash } from './dash-pattern';
 import {
   DEFAULT_ARROW_SIZE,
   getArrowOptions,
@@ -88,7 +89,7 @@ export const connector: ElementRenderer<
     ctx,
     rc,
     points,
-    strokeStyle === 'dash',
+    connectorDash(strokeStyle, model.strokeWidth), // [custom] dot / long-dash
     mode === ConnectorMode.Curve,
     strokeColor
   );
@@ -133,7 +134,7 @@ function renderPoints(
   ctx: CanvasRenderingContext2D,
   rc: RoughCanvas,
   points: PointLocation[],
-  dash: boolean,
+  dash: ConnectorDash,
   curve: boolean,
   stroke: string
 ) {
@@ -144,7 +145,7 @@ function renderPoints(
       seed,
       roughness,
       stroke,
-      strokeLineDash: dash ? [12, 12] : undefined,
+      strokeLineDash: dash.dashArray ?? undefined,
       strokeWidth,
     };
     if (curve) {
@@ -161,8 +162,8 @@ function renderPoints(
     ctx.strokeStyle = stroke;
     ctx.lineWidth = strokeWidth;
     ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    dash && ctx.setLineDash([12, 12]);
+    ctx.lineCap = dash.lineCap;
+    dash.dashArray && ctx.setLineDash(dash.dashArray);
     ctx.beginPath();
     if (curve) {
       points.forEach((point, index) => {

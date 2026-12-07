@@ -61,6 +61,15 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { isConnectorWithLabel } from '../connector-manager';
 import { mountConnectorLabelEditor } from '../text';
 
+// [custom] lines get the Mural-style dotted and long-dash patterns too
+const CONNECTOR_LINE_STYLES = [
+  StrokeStyle.Solid,
+  StrokeStyle.Dash,
+  StrokeStyle.Dot,
+  StrokeStyle.LongDash,
+  StrokeStyle.None,
+];
+
 const FRONT_ENDPOINT_STYLE_LIST = [
   {
     value: PointStyle.None,
@@ -209,6 +218,7 @@ export const connectorToolbarConfig = {
               @select=${onPickStrokeStyle}
               .lineSize=${strokeWidth}
               .lineStyle=${strokeStyle}
+              .lineStyles=${CONNECTOR_LINE_STYLES}
             ></edgeless-line-styles-panel>
             <editor-toolbar-separator
               slot="separator"
