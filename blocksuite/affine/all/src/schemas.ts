@@ -8,6 +8,7 @@ import {
   CodeBlockSchema,
   CustomColumnBlockSchema,
   CustomColumnsBlockSchema,
+  CustomTodoProgressBlockSchema,
   DatabaseBlockSchema,
   DividerBlockSchema,
   EdgelessTextBlockSchema,
@@ -61,4 +62,6 @@ export const AffineSchemas: z.infer<typeof BlockSchema>[] = [
   // [custom] two-column layout
   CustomColumnsBlockSchema,
   CustomColumnBlockSchema,
+  // [custom] to-do progress
+  CustomTodoProgressBlockSchema,
 ];

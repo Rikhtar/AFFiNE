@@ -31,6 +31,9 @@ import {
   isNewViewTrigger,
   matchModels,
   referenceToNode,
+  renderTodoProgress,
+  type TodoProgress,
+  watchStoreTodoProgress,
 } from '@blocksuite/affine-shared/utils';
 import { Bound } from '@blocksuite/global/gfx';
 import { ResetIcon } from '@blocksuite/icons/lit';
@@ -403,8 +406,19 @@ export class EmbedLinkedDocBlockComponent extends EmbedBlockComponent<EmbedLinke
               </div>
             </div>
 
+            ${
+              // [custom] page with to-dos: show its progress instead of the preview
+              this._todoProgress?.total
+                ? html`<div
+                    class="affine-embed-linked-doc-content-note custom-todo-progress"
+                    style="overflow:visible;margin-top:6px;"
+                  >
+                    ${renderTodoProgress(this._todoProgress, 'full')}
+                  </div>`
+                : nothing
+            }
             ${when(
-              hasDescriptionAlias,
+              !this._todoProgress?.total && hasDescriptionAlias,
               () =>
                 html`<div class="affine-embed-linked-doc-content-note alias">
                   ${repeat(
@@ -413,19 +427,23 @@ export class EmbedLinkedDocBlockComponent extends EmbedBlockComponent<EmbedLinke
                   )}
                 </div>`,
               () =>
-                when(
-                  showDefaultNoteContent,
-                  () => html`
-                    <div class="affine-embed-linked-doc-content-note default">
-                      ${defaultNoteContent}
-                    </div>
-                  `,
-                  () => html`
-                    <div
-                      class="affine-embed-linked-doc-content-note render"
-                    ></div>
-                  `
-                )
+                this._todoProgress?.total
+                  ? nothing
+                  : when(
+                      showDefaultNoteContent,
+                      () => html`
+                        <div
+                          class="affine-embed-linked-doc-content-note default"
+                        >
+                          ${defaultNoteContent}
+                        </div>
+                      `,
+                      () => html`
+                        <div
+                          class="affine-embed-linked-doc-content-note render"
+                        ></div>
+                      `
+                    )
             )}
             ${
               isError
@@ -439,13 +457,15 @@ export class EmbedLinkedDocBlockComponent extends EmbedBlockComponent<EmbedLinke
                       </div>
                     </div>
                   `
-                : html`
-                    <div class="affine-embed-linked-doc-content-date">
-                      <span>Updated</span>
+                : this._todoProgress?.total
+                  ? nothing // [custom] progress card: no date line
+                  : html`
+                      <div class="affine-embed-linked-doc-content-date">
+                        <span>Updated</span>
 
-                      <span>${dateText}</span>
-                    </div>
-                  `
+                        <span>${dateText}</span>
+                      </div>
+                    `
             }
           </div>
 
@@ -488,8 +508,39 @@ export class EmbedLinkedDocBlockComponent extends EmbedBlockComponent<EmbedLinke
     );
   };
 
+  /** [custom] to-do progress of the linked page (null = not known yet) */
+  @state()
+  accessor _todoProgress: TodoProgress | null = null;
+
+  private _stopTodoProgress: (() => void) | null = null;
+
+  private readonly _watchTodoProgress = () => {
+    this._stopTodoProgress?.();
+    this._stopTodoProgress = null;
+    this._todoProgress = null;
+    const linkedDoc = this.linkedDoc;
+    if (!linkedDoc || this.isCitation) return;
+    this._stopTodoProgress = watchStoreTodoProgress(linkedDoc, progress => {
+      this._todoProgress = progress;
+    });
+  };
+
+  override disconnectedCallback() {
+    this._stopTodoProgress?.();
+    this._stopTodoProgress = null;
+    super.disconnectedCallback();
+  }
+
   override connectedCallback() {
     super.connectedCallback();
+
+    // [custom] to-do progress of the linked page
+    this._watchTodoProgress();
+    this.disposables.add(
+      this.model.propsUpdated.subscribe(({ key }) => {
+        if (key === 'pageId') this._watchTodoProgress();
+      })
+    );
 
     this._cardStyle = this.model.props.style;
     this._referenceToNode = referenceToNode(this.model.props);

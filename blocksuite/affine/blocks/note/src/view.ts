@@ -5,6 +5,7 @@ import {
 import {
   CUSTOM_COLUMN_FLAVOUR,
   CUSTOM_COLUMNS_FLAVOUR,
+  CUSTOM_TODO_PROGRESS_FLAVOUR,
   NoteBlockSchema,
 } from '@blocksuite/affine-model';
 import { SlashMenuConfigExtension } from '@blocksuite/affine-widget-slash-menu';
@@ -15,6 +16,7 @@ import { NoteSlashMenuConfigExtension } from './configs/slash-menu';
 import { createBuiltinToolbarConfigExtension } from './configs/toolbar';
 import { CustomColumnsKeymapExtension } from './custom-columns/keymap';
 import { customColumnsSlashMenuConfig } from './custom-columns/slash-menu';
+import { customTodoProgressSlashMenuConfig } from './custom-todo-progress/slash-menu';
 import { EdgelessClipboardNoteConfig } from './edgeless-clipboard-config';
 import { effects } from './effects';
 import { EdgelessNoteInteraction } from './note-edgeless-block';
@@ -36,6 +38,16 @@ export class NoteViewExtension extends ViewExtensionProvider {
       FlavourExtension(flavour),
       NoteSlashMenuConfigExtension,
       NoteKeymapExtension,
+      // [custom] to-do progress block
+      FlavourExtension(CUSTOM_TODO_PROGRESS_FLAVOUR),
+      BlockViewExtension(
+        CUSTOM_TODO_PROGRESS_FLAVOUR,
+        literal`affine-custom-todo-progress`
+      ),
+      SlashMenuConfigExtension(
+        CUSTOM_TODO_PROGRESS_FLAVOUR,
+        customTodoProgressSlashMenuConfig
+      ),
       // [custom] two-column layout
       CustomColumnsKeymapExtension,
       FlavourExtension(CUSTOM_COLUMNS_FLAVOUR),

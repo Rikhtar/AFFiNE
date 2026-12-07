@@ -4,6 +4,8 @@ export * from './callout/index.js';
 export * from './code/index.js';
 // [custom] two-column layout
 export * from './custom-columns/index.js';
+// [custom] to-do progress block
+export * from './custom-todo-progress/index.js';
 export * from './database/index.js';
 export * from './divider/index.js';
 export * from './edgeless-text/index.js';

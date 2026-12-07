@@ -14,6 +14,9 @@ import type { AffineTextAttributes } from '@blocksuite/affine-shared/types';
 import {
   cloneReferenceInfo,
   referenceToNode,
+  renderTodoProgress,
+  type TodoProgress,
+  watchPageTodoProgress,
 } from '@blocksuite/affine-shared/utils';
 import { WithDisposable } from '@blocksuite/global/lit';
 import { LinkedPageIcon } from '@blocksuite/icons/lit';
@@ -221,12 +224,77 @@ export class AffineReference extends WithDisposable(ShadowlessElement) {
 
         // observe yText update
         this.disposables.add(
-          this.inlineEditor.slots.textChange.subscribe(() =>
-            this._updateRefMeta(doc)
-          )
+          this.inlineEditor.slots.textChange.subscribe(() => {
+            this._updateRefMeta(doc);
+            this._updateTodoProgress(); // [custom]
+          })
         );
+        this._updateTodoProgress(); // [custom]
       })
       .catch(console.error);
+  }
+
+  /**
+   * [custom] To-do progress of the linked page, shown when this link is alone
+   * on its line (like a page list in Home). null = not shown.
+   */
+  @state()
+  accessor _todoProgress: TodoProgress | null = null;
+
+  private _todoProgressFor: string | null = null;
+  private _stopTodoProgress: (() => void) | null = null;
+
+  private readonly _stopWatchingTodoProgress = () => {
+    this._stopTodoProgress?.();
+    this._stopTodoProgress = null;
+    this._todoProgressFor = null;
+    this._todoProgress = null;
+  };
+
+  /** Is this page link the only thing on its line? */
+  private _isAloneOnLine() {
+    const text = (
+      this.block?.model.props as
+        | { text?: { toDelta?: () => DeltaInsert<AffineTextAttributes>[] } }
+        | undefined
+    )?.text;
+    const delta = text?.toDelta?.();
+    if (!delta) return false;
+    let links = 0;
+    for (const op of delta) {
+      if (op.attributes?.reference?.pageId) links++;
+      else if (typeof op.insert !== 'string' || op.insert.trim()) return false;
+    }
+    return links === 1;
+  }
+
+  private readonly _updateTodoProgress = () => {
+    const pageId = this.delta.attributes?.reference?.pageId;
+    const show =
+      !!pageId &&
+      !!this.config?.interactable &&
+      !this.referenceInfo.params?.blockIds?.length &&
+      pageId !== this.std.store.id &&
+      this._isAloneOnLine();
+    if (!show) {
+      if (this._todoProgressFor) this._stopWatchingTodoProgress();
+      return;
+    }
+    if (this._todoProgressFor === pageId) return;
+    this._stopWatchingTodoProgress();
+    this._todoProgressFor = pageId;
+    this._stopTodoProgress = watchPageTodoProgress(
+      this.std.workspace,
+      pageId,
+      progress => {
+        this._todoProgress = progress;
+      }
+    );
+  };
+
+  override disconnectedCallback() {
+    this._stopWatchingTodoProgress();
+    super.disconnectedCallback();
   }
 
   // reference to block/element
@@ -287,7 +355,9 @@ export class AffineReference extends WithDisposable(ShadowlessElement) {
       style=${styleMap(style)}
       @click=${(event: MouseEvent) => this.open({ event })}
       @auxclick=${(event: MouseEvent) => this.open({ event })}
-      >${content}<v-text .str=${ZERO_WIDTH_FOR_EMBED_NODE}></v-text
+      >${content}${renderTodoProgress(this._todoProgress, 'inline')}<v-text
+        .str=${ZERO_WIDTH_FOR_EMBED_NODE}
+      ></v-text
     ></span>`;
   }
 

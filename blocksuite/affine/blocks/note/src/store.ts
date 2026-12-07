@@ -5,6 +5,7 @@ import {
 import {
   CustomColumnBlockSchemaExtension,
   CustomColumnsBlockSchemaExtension,
+  CustomTodoProgressBlockSchemaExtension,
   NoteBlockSchemaExtension,
 } from '@blocksuite/affine-model';
 import { z } from 'zod';
@@ -34,6 +35,8 @@ export class NoteStoreExtension extends StoreExtensionProvider<
     // [custom] two-column layout
     context.register(CustomColumnsBlockSchemaExtension);
     context.register(CustomColumnBlockSchemaExtension);
+    // [custom] to-do progress
+    context.register(CustomTodoProgressBlockSchemaExtension);
     if (options?.mode === 'edgeless') {
       context.register(EdgelessNoteBlockAdapterExtensions);
     } else {

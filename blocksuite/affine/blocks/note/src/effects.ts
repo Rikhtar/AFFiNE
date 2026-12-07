@@ -9,6 +9,7 @@ import {
   CustomColumnBlockComponent,
   CustomColumnsBlockComponent,
 } from './custom-columns/custom-columns-block';
+import { CustomTodoProgressBlockComponent } from './custom-todo-progress/custom-todo-progress-block';
 import { NoteBlockComponent } from './note-block';
 import {
   AFFINE_EDGELESS_NOTE,
@@ -19,6 +20,11 @@ export function effects() {
   // [custom] two-column layout
   customElements.define('affine-custom-columns', CustomColumnsBlockComponent);
   customElements.define('affine-custom-column', CustomColumnBlockComponent);
+  // [custom] to-do progress
+  customElements.define(
+    'affine-custom-todo-progress',
+    CustomTodoProgressBlockComponent
+  );
   customElements.define(AFFINE_EDGELESS_NOTE, EdgelessNoteBlockComponent);
   customElements.define('edgeless-note-mask', EdgelessNoteMask);
   customElements.define('edgeless-note-background', EdgelessNoteBackground);

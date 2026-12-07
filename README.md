@@ -17,6 +17,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 
 **Writing**
 - **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
+- **To-do progress** (Notion-style) — type `/progress` for a live *6/10 Todo · 60%* bar of the page's checkboxes. The same progress also shows on that page's cards and on lines that are just a link to it (e.g. your Home page).
 
 **Tables (databases)**
 - **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
@@ -44,7 +45,7 @@ Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (t
 
 ## 📝 Good to know
 - Made for the **web app in the browser** (desktop layout). The official desktop and mobile apps don't include these changes.
-- Some features store extra information that **only this version understands** (columns, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
+- Some features store extra information that **only this version understands** (columns, progress blocks, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
 - A page counts as "inside" another page when that page links to it — the same rule AFFiNE's sidebar uses.
 - Columns are fixed 50/50 and can't be placed inside callouts or lists.
 - Every change in the code is marked with a `[custom]` comment.
