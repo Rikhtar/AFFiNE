@@ -474,7 +474,8 @@ export class DragEventWatcher {
       }
       const dropResult = this._getDropResult(
         dropBlock,
-        dragPayload,
+        // [custom] dragging a page link line: treat it as moving that line
+        this.mode === 'page' ? this._intoPagePayload(dragPayload) : dragPayload,
         dropPayload
       );
       this._updateDropResult(dropResult);
@@ -885,7 +886,9 @@ export class DragEventWatcher {
     if (this.mode === 'edgeless') {
       this._onEdgelessDrop(dropBlock, dragPayload, dropPayload, point);
     } else {
-      this._onPageDrop(dropBlock, dragPayload, dropPayload, point);
+      // [custom] a page link line dragged by its link is MOVED to the new
+      // place (not copied as a page card showing the page's content)
+      this._onPageDrop(dropBlock, intoPayload, dropPayload, point);
     }
   };
 
