@@ -1,3 +1,64 @@
+# AFFiNE — Custom Edition (by Rikhtar)
+
+This is a **fork of [AFFiNE](https://github.com/toeverything/AFFiNE)** for self-hosting (Docker), with extra features that the official app doesn't have yet — many of them inspired by Notion.
+It is the official AFFiNE **v0.27.4** with a modified web app on top; the server is unchanged.
+
+> ⚠️ Personal project, not affiliated with or supported by the AFFiNE team. Back up your data before switching. Use at your own risk.
+
+## ✨ What's different
+
+**Pages & organising**
+- **Home page** — pick any page as your workspace's home page (page ⋯ → *Set as home page*). AFFiNE opens it on start and when you switch workspace, and a **Home** button appears in the sidebar. Each workspace has its own.
+- **"in Home" label in All docs** — every page that sits anywhere inside your home page (at any depth) is marked *in Home*, so pages without the label are the ones you still need to file.
+- **Drag a page into another page** (Notion-style) — drag a page line (or hold the page link itself) onto the middle of another page line: it gets a blue box, drop, and the page moves inside it.
+- **Sidebar updates instantly** when you reorder pages inside a page (no more collapsing/expanding).
+- **Real Duplicate** — *Duplicate* on a page link makes an independent copy of the page **and every page inside it** (links inside the copies point to the copies). The old behaviour is kept as *Duplicate Link*.
+- **Page lock** — page ⋯ → *Lock page* protects a page against accidental edits (also on the whiteboard: nothing can be moved). Click *Locked* to edit for this visit; it locks again when you leave.
+
+**Writing**
+- **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
+
+**Tables (databases)**
+- **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
+- **Date ranges** — Notion-style *End date* switch: `01.01.2026 → 01.01.2027`.
+
+**Icons**
+- **All 632 AFFiNE icons** (instead of ~120).
+- **Lucide icons** in three styles: Outline (2,355), Filled (2,030) and Duotone (1,431), with search.
+- **Upload your own picture** as a page/callout icon, in original colours or as a single-colour shape.
+- **One search for all icon tabs** — type "car" once and switch between Emoji, Icons and Lucide.
+- **Flag emojis show as flags on Windows** (instead of letters like "DE").
+
+## 🚀 How to use it
+
+If you already self-host AFFiNE with Docker Compose, change the image of **both** the `affine` and `affine_migration` services in your `docker-compose.yml`:
+
+```yaml
+    image: ghcr.io/rikhtar/affine:custom-0.27.4
+```
+
+Then recreate the containers (e.g. `docker compose up -d`, or *Build* in Synology Container Manager) and hard-reload the browser (Ctrl+F5).
+To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
+
+Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
+
+## 📝 Good to know
+- Made for the **web app in the browser** (desktop layout). The official desktop and mobile apps don't include these changes.
+- Some features store extra information that **only this version understands** (columns, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
+- A page counts as "inside" another page when that page links to it — the same rule AFFiNE's sidebar uses.
+- Columns are fixed 50/50 and can't be placed inside callouts or lists.
+- Every change in the code is marked with a `[custom]` comment.
+
+## 🙏 Credits & license
+All credit for AFFiNE goes to [toeverything](https://github.com/toeverything/AFFiNE); the original license terms apply (see [LICENSE](./LICENSE)).
+Extra icons: [Lucide](https://lucide.dev) (ISC), [filled-lucide](https://filledlucide.dev) (ISC), [lucide-extended](https://www.npmjs.com/package/lucide-extended-static) (ISC). Flags: [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0) via [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT).
+
+---
+
+*Below is the original AFFiNE README.*
+
+---
+
 <div align="center">
 
 <h1 style="border-bottom: none">
