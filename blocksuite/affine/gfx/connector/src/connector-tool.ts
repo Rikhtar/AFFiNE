@@ -16,6 +16,7 @@ import type { IBound, IVec } from '@blocksuite/global/gfx';
 import { Bound } from '@blocksuite/global/gfx';
 import type { PointerEventState } from '@blocksuite/std';
 import { BaseTool, type GfxModel } from '@blocksuite/std/gfx';
+import { effect } from '@preact/signals-core';
 
 import {
   calculateNearestLocation,
@@ -121,9 +122,11 @@ export class ConnectorTool extends BaseTool<ConnectorToolOptions> {
     this._sourceBounds = null;
     this._startPoint = null;
     this._allowCancel = false;
+    this._lastDragPoint = null;
   }
 
   override dragEnd() {
+    this._lastDragPoint = null;
     if (this._mode === ConnectorToolMode.Quick) return;
     if (!this._connector) return;
 
@@ -135,8 +138,60 @@ export class ConnectorTool extends BaseTool<ConnectorToolOptions> {
     this.gfx.selection.set({ elements: [connector.id] });
   }
 
+  /** [custom] last pointer position while dragging (for Shift re-snapping) */
+  private _lastDragPoint: IVec | null = null;
+
   override dragMove(e: PointerEventState) {
-    this.findTargetByPoint([e.x, e.y]);
+    this._lastDragPoint = [e.x, e.y];
+    this.findTargetByPoint(
+      [e.x, e.y],
+      e.keys.shift || this.gfx.keyboard.shiftKey$.peek()
+    );
+  }
+
+  override mounted() {
+    // [custom] pressing/releasing Shift while drawing re-snaps the line
+    this.disposable.add(
+      effect(() => {
+        const shift = this.gfx.keyboard.shiftKey$.value;
+        if (
+          !this._lastDragPoint ||
+          !this._connector ||
+          this._mode !== ConnectorToolMode.Dragging
+        ) {
+          return;
+        }
+        this.findTargetByPoint(this._lastDragPoint, shift);
+      })
+    );
+  }
+
+  /**
+   * [custom] Holding Shift keeps the line at 0°, 45°, 90°, … from where it
+   * starts (like other drawing apps). The end then stays free (doesn't
+   * snap onto a shape), so the line really stays straight.
+   */
+  private _snapToAngle(point: IVec): IVec | null {
+    const connector = this._connector;
+    if (!connector) return null;
+    const start: IVec | undefined = connector.source?.id
+      ? ((connector.absolutePath[0] as IVec | undefined) ??
+        this._startPoint ??
+        undefined)
+      : ((connector.source?.position as IVec | undefined) ??
+        this._startPoint ??
+        undefined);
+    if (!start) return null;
+    const dx = point[0] - start[0];
+    const dy = point[1] - start[1];
+    if (!dx && !dy) return null;
+    const step = Math.PI / 4;
+    const angle = Math.round(Math.atan2(dy, dx) / step) * step;
+    const length = dx * Math.cos(angle) + dy * Math.sin(angle);
+    return [
+      start[0] + length * Math.cos(angle),
+      start[1] + length * Math.sin(angle),
+    ];
   }
 
   override dragStart() {
@@ -145,12 +200,22 @@ export class ConnectorTool extends BaseTool<ConnectorToolOptions> {
     this._createConnector();
   }
 
-  findTargetByPoint(point: IVec) {
+  findTargetByPoint(point: IVec, straight = false) {
     if (!this._connector || !this.gfx.surface) return;
 
     const { _connector } = this;
 
     point = this.gfx.viewport.toModelCoord(point[0], point[1]);
+
+    // [custom] Shift: keep the line straight (0°/45°/90°…)
+    if (straight) {
+      const snapped = this._snapToAngle(point);
+      if (snapped) {
+        this._overlay?.clear();
+        this.gfx.updateElement(_connector, { target: { position: snapped } });
+        return;
+      }
+    }
 
     const excludedIds = [];
     if (_connector.source?.id) {

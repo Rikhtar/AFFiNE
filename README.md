@@ -15,6 +15,9 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 - **Real Duplicate** — *Duplicate* on a page link makes an independent copy of the page **and every page inside it** (links inside the copies point to the copies). The old behaviour is kept as *Duplicate Link*.
 - **Page lock** — page ⋯ → *Lock page* protects a page against accidental edits (also on the whiteboard: nothing can be moved). Click *Locked* to edit for this visit; it locks again when you leave.
 
+**Whiteboard (Edgeless)**
+- **Shift for straight lines** — hold **Shift** while drawing a line/connector to keep it at 0°, 45° or 90° (horizontal, vertical or diagonal).
+
 **Writing**
 - **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
 - **To-do progress** (Notion-style) — type `/progress` for a live *6/10 Todo · 60%* bar of the page's checkboxes. The same progress also shows on that page's cards and on lines that are just a link to it (e.g. your Home page).
@@ -44,12 +47,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-18` (7 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-19` (7 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-19` | 7 Dec 2026 | Hold Shift for straight (0°/45°/90°) lines on the whiteboard |
 | `-18` | 7 Dec 2026 | `/` menu says *New Page* / *Linked Page* |
 | `-17` | 7 Dec 2026 | To-do progress (`/progress`, page cards, link lines) |
 | `-16` | 6 Dec 2026 | One search for all icon tabs |
