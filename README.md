@@ -16,7 +16,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 - **Page lock** — page ⋯ → *Lock page* protects a page against accidental edits (also on the whiteboard: nothing can be moved). Click *Locked* to edit for this visit; it locks again when you leave.
 
 **Whiteboard (Edgeless)**
-- **Shift for straight lines** — hold **Shift** while drawing a line/connector to keep it at 0°, 45° or 90° (horizontal, vertical or diagonal).
+- **Shift for straight lines** — hold **Shift** while drawing a line/connector, or while dragging the start/end of an existing one, to keep it at 0°, 45° or 90° (horizontal, vertical or diagonal).
 
 **Writing**
 - **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
@@ -47,12 +47,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-19` (7 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-20` (7 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-20` | 7 Dec 2026 | Shift straight lines also when dragging the start/end of an existing line |
 | `-19` | 7 Dec 2026 | Hold Shift for straight (0°/45°/90°) lines on the whiteboard |
 | `-18` | 7 Dec 2026 | `/` menu says *New Page* / *Linked Page* |
 | `-17` | 7 Dec 2026 | To-do progress (`/progress`, page cards, link lines) |

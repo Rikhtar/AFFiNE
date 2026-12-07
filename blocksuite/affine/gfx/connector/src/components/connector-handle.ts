@@ -4,7 +4,7 @@ import {
 } from '@blocksuite/affine-block-surface';
 import type { ConnectorElementModel } from '@blocksuite/affine-model';
 import { DisposableGroup } from '@blocksuite/global/disposable';
-import { Vec } from '@blocksuite/global/gfx';
+import { type IVec, Vec } from '@blocksuite/global/gfx';
 import { WithDisposable } from '@blocksuite/global/lit';
 import {
   type BlockComponent,
@@ -20,6 +20,7 @@ import { property, query } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import type { ConnectionOverlay } from '../connector-manager';
+import { snapToAngle } from '../snap-angle';
 
 const SIZE = 12;
 const HALF_SIZE = SIZE / 2;
@@ -83,17 +84,47 @@ export class EdgelessConnectorHandle extends WithDisposable(LitElement) {
   private _capPointerDown(e: PointerEvent, connection: 'target' | 'source') {
     const { gfx, connector, slots, _disposables } = this;
     e.stopPropagation();
-    _disposables.addFromEvent(document, 'pointermove', e => {
-      const point = gfx.viewport.toModelCoordFromClientCoord([e.x, e.y]);
-      const isStartPointer = connection === 'source';
+    const isStartPointer = connection === 'source';
+    // [custom] the end that stays put (for Shift = straight line)
+    const path = connector.absolutePath;
+    const fixedPoint = isStartPointer ? path[path.length - 1] : path[0];
+    const fixed: IVec | null = fixedPoint
+      ? [fixedPoint[0], fixedPoint[1]]
+      : null;
+    let lastClient: IVec | null = null;
+    let shift = e.shiftKey;
+
+    const move = (client: IVec) => {
+      const point = gfx.viewport.toModelCoordFromClientCoord(client);
       const otherSideId = connector[isStartPointer ? 'target' : 'source'].id;
 
-      connector[connection] = this.connectionOverlay.renderConnector(
-        point,
-        otherSideId ? [otherSideId] : []
-      );
+      // [custom] Shift: keep the line at 0°/45°/90°… from the other end
+      const snapped = shift && fixed ? snapToAngle(fixed, point) : null;
+      if (snapped) {
+        this.connectionOverlay.clear();
+        connector[connection] = { position: snapped };
+      } else {
+        connector[connection] = this.connectionOverlay.renderConnector(
+          point,
+          otherSideId ? [otherSideId] : []
+        );
+      }
       this.requestUpdate();
+    };
+
+    _disposables.addFromEvent(document, 'pointermove', e => {
+      lastClient = [e.x, e.y];
+      shift = e.shiftKey;
+      move(lastClient);
     });
+    // [custom] pressing/releasing Shift without moving the mouse re-snaps
+    const onShift = (e: KeyboardEvent) => {
+      if (e.key !== 'Shift' || shift === e.shiftKey) return;
+      shift = e.shiftKey;
+      if (lastClient) move(lastClient);
+    };
+    _disposables.addFromEvent(document, 'keydown', onShift);
+    _disposables.addFromEvent(document, 'keyup', onShift);
 
     _disposables.addFromEvent(document, 'pointerup', () => {
       this.doc.captureSync();

@@ -24,6 +24,7 @@ import {
   ConnectorEndpointLocations,
   ConnectorEndpointLocationsOnTriangle,
 } from './connector-manager';
+import { snapToAngle } from './snap-angle';
 
 enum ConnectorToolMode {
   // Dragging connect
@@ -182,16 +183,7 @@ export class ConnectorTool extends BaseTool<ConnectorToolOptions> {
         this._startPoint ??
         undefined);
     if (!start) return null;
-    const dx = point[0] - start[0];
-    const dy = point[1] - start[1];
-    if (!dx && !dy) return null;
-    const step = Math.PI / 4;
-    const angle = Math.round(Math.atan2(dy, dx) / step) * step;
-    const length = dx * Math.cos(angle) + dy * Math.sin(angle);
-    return [
-      start[0] + length * Math.cos(angle),
-      start[1] + length * Math.sin(angle),
-    ];
+    return snapToAngle(start, point);
   }
 
   override dragStart() {
