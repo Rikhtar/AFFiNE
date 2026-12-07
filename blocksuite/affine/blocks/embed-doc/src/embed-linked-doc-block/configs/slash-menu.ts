@@ -14,13 +14,15 @@ import { LinkDocTooltip, NewDocTooltip } from './tooltips';
 const linkedDocSlashMenuConfig: SlashMenuConfig = {
   items: [
     {
-      name: 'New Doc',
-      description: 'Start a new document.',
+      // [custom] "Page" instead of "Doc" (old words still searchable)
+      name: 'New Page',
+      description: 'Start a new page.',
       icon: PlusIcon(),
       tooltip: {
         figure: NewDocTooltip,
-        caption: 'New Doc',
+        caption: 'New Page',
       },
+      searchAlias: ['new doc', 'doc', 'page'],
       group: '3_Page@0',
       when: ({ model }) =>
         model.store.schema.flavourSchemaMap.has('affine:embed-linked-doc'),
@@ -35,14 +37,15 @@ const linkedDocSlashMenuConfig: SlashMenuConfig = {
       },
     },
     {
-      name: 'Linked Doc',
-      description: 'Link to another document.',
+      // [custom] "Page" instead of "Doc" (old words still searchable)
+      name: 'Linked Page',
+      description: 'Link to another page.',
       icon: LinkedPageIcon(),
       tooltip: {
         figure: LinkDocTooltip,
-        caption: 'Link Doc',
+        caption: 'Link Page',
       },
-      searchAlias: ['dual link'],
+      searchAlias: ['dual link', 'linked doc', 'link doc', 'link page'],
       group: '3_Page@1',
       when: ({ std, model }) => {
         const root = model.store.root;
