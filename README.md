@@ -18,6 +18,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 **Writing**
 - **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
 - **To-do progress** (Notion-style) — type `/progress` for a live *6/10 Todo · 60%* bar of the page's checkboxes. The same progress also shows on that page's cards and on lines that are just a link to it (e.g. your Home page).
+- **"Page" wording in the `/` menu** — *New Page* and *Linked Page* instead of *New Doc* / *Linked Doc* (typing the old words still works).
 
 **Tables (databases)**
 - **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
@@ -42,6 +43,21 @@ Then recreate the containers (e.g. `docker compose up -d`, or *Build* in Synolog
 To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
+
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-18` (7 Dec 2026)
+
+## 🗒️ Changelog
+
+| Build | Date | What changed |
+|---|---|---|
+| `-18` | 7 Dec 2026 | `/` menu says *New Page* / *Linked Page* |
+| `-17` | 7 Dec 2026 | To-do progress (`/progress`, page cards, link lines) |
+| `-16` | 6 Dec 2026 | One search for all icon tabs |
+| `-15` | 6 Dec 2026 | Drag a page into another page by holding the link itself |
+| `-14` | 6 Dec 2026 | Drag a page into another page (drag handle); sidebar updates instantly on reorder |
+| `-13` | 6 Dec 2026 | "in Home" label in All docs |
+| `-10` | 6 Dec 2026 | 2 columns; flag emojis on Windows |
+| `-8` | 5 Dec 2026 | Home page, page lock (incl. whiteboard), more icons (AFFiNE, Lucide, upload), real Duplicate, DD.MM.YYYY dates with typing, date ranges |
 
 ## 📝 Good to know
 - Made for the **web app in the browser** (desktop layout). The official desktop and mobile apps don't include these changes.
