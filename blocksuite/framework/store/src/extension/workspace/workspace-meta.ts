@@ -18,6 +18,8 @@ export interface DocMeta {
   updatedDate?: number;
   favorite?: boolean;
   trash?: boolean;
+  /** [custom] show the to-do progress bar on links/cards to this page */
+  customTodoProgress?: boolean;
 }
 
 export interface WorkspaceMeta {

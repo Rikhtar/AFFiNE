@@ -16,7 +16,7 @@ import {
   referenceToNode,
   renderTodoProgress,
   type TodoProgress,
-  watchPageTodoProgress,
+  watchLinkedTodoProgress,
 } from '@blocksuite/affine-shared/utils';
 import { WithDisposable } from '@blocksuite/global/lit';
 import { LinkedPageIcon } from '@blocksuite/icons/lit';
@@ -283,7 +283,7 @@ export class AffineReference extends WithDisposable(ShadowlessElement) {
     if (this._todoProgressFor === pageId) return;
     this._stopWatchingTodoProgress();
     this._todoProgressFor = pageId;
-    this._stopTodoProgress = watchPageTodoProgress(
+    this._stopTodoProgress = watchLinkedTodoProgress(
       this.std.workspace,
       pageId,
       progress => {

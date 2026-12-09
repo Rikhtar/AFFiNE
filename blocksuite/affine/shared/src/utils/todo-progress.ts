@@ -70,6 +70,38 @@ export const watchPageTodoProgress = (
   return watchStoreTodoProgress(store, onChange);
 };
 
+/** [custom] Is the progress bar switched on for links/cards to this page? */
+export const isTodoProgressShown = (workspace: Workspace, pageId: string) =>
+  !!workspace.meta.getDocMeta(pageId)?.customTodoProgress;
+
+/**
+ * Like `watchPageTodoProgress`, but only while the page's "Show to-do
+ * progress" switch is on (page ⋯ menu). Gives `null` while it is off.
+ */
+export const watchLinkedTodoProgress = (
+  workspace: Workspace,
+  pageId: string,
+  onChange: (progress: TodoProgress | null) => void
+): (() => void) => {
+  let stop: (() => void) | null = null;
+  const sync = () => {
+    const shown = isTodoProgressShown(workspace, pageId);
+    if (shown && !stop) {
+      stop = watchPageTodoProgress(workspace, pageId, onChange);
+    } else if (!shown && stop) {
+      stop();
+      stop = null;
+      onChange(null);
+    }
+  };
+  const sub = workspace.meta.docMetaUpdated.subscribe(sync);
+  sync();
+  return () => {
+    sub.unsubscribe();
+    stop?.();
+  };
+};
+
 const percentOf = ({ done, total }: TodoProgress) =>
   total ? Math.round((done / total) * 100) : 0;
 

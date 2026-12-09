@@ -13,6 +13,7 @@ import { useBlockSuiteMetaHelper } from '@affine/core/components/hooks/affine/us
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
 import { PageLockMenuItem } from '@affine/core/components/page-lock/page-lock';
 import { IsFavoriteIcon } from '@affine/core/components/pure/icons';
+import { TodoProgressMenuItem } from '@affine/core/components/todo-progress/todo-progress-menu-item'; // [custom]
 import { DocsService } from '@affine/core/modules/doc';
 import { CompatibleFavoriteItemsAdapter } from '@affine/core/modules/favorite';
 import { GuardService } from '@affine/core/modules/permissions';
@@ -209,6 +210,11 @@ export const useNavigationPanelDocNodeOperations = (
         // [custom] lock the page against accidental edits
         index: 99,
         view: <PageLockMenuItem docId={docId} />,
+      },
+      {
+        // [custom] to-do progress bar on links to this page
+        index: 99,
+        view: <TodoProgressMenuItem docId={docId} />,
       },
       {
         index: 99,

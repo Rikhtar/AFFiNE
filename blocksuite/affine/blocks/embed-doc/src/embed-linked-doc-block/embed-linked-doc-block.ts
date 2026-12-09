@@ -33,7 +33,7 @@ import {
   referenceToNode,
   renderTodoProgress,
   type TodoProgress,
-  watchStoreTodoProgress,
+  watchLinkedTodoProgress,
 } from '@blocksuite/affine-shared/utils';
 import { Bound } from '@blocksuite/global/gfx';
 import { ResetIcon } from '@blocksuite/icons/lit';
@@ -520,9 +520,13 @@ export class EmbedLinkedDocBlockComponent extends EmbedBlockComponent<EmbedLinke
     this._todoProgress = null;
     const linkedDoc = this.linkedDoc;
     if (!linkedDoc || this.isCitation) return;
-    this._stopTodoProgress = watchStoreTodoProgress(linkedDoc, progress => {
-      this._todoProgress = progress;
-    });
+    this._stopTodoProgress = watchLinkedTodoProgress(
+      this.std.workspace,
+      this.model.props.pageId,
+      progress => {
+        this._todoProgress = progress;
+      }
+    );
   };
 
   override disconnectedCallback() {

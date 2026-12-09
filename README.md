@@ -22,7 +22,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 
 **Writing**
 - **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
-- **To-do progress** (Notion-style) — type `/progress` for a live *6/10 Todo · 60%* bar of the page's checkboxes. The same progress also shows on that page's cards and on lines that are just a link to it (e.g. your Home page).
+- **To-do progress** (Notion-style) — type `/progress` for a live *6/10 Todo · 60%* bar of the page's checkboxes. The same progress can also show on that page's cards and on lines that are just a link to it (e.g. your Home page) — switch it on per page with page ⋯ → *Show to-do progress* (off by default).
 - **"Page" wording in the `/` menu** — *New Page* and *Linked Page* instead of *New Doc* / *Linked Doc* (typing the old words still works).
 
 **Tables (databases)**
@@ -52,12 +52,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-24` (9 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-25` (9 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-25` | 9 Dec 2026 | To-do progress on links/cards is now optional: page ⋯ → *Show to-do progress* (off by default) |
 | `-24` | 9 Dec 2026 | Notion import: database row names no longer link to notion.so when exported without subpages |
 | `-23` | 9 Dec 2026 | Deleting a page's line/card moves the page to Trash (with Undo), so it leaves All docs |
 | `-22` | 7 Dec 2026 | Holding a page link and dropping it between lines now moves the line (no more page card / copy) |

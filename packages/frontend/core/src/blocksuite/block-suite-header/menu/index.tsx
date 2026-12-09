@@ -14,6 +14,7 @@ import { useExportPage } from '@affine/core/components/hooks/affine/use-export-p
 import { Export, MoveToTrash } from '@affine/core/components/page-list';
 import { PageLockMenuItem } from '@affine/core/components/page-lock/page-lock';
 import { IsFavoriteIcon } from '@affine/core/components/pure/icons';
+import { TodoProgressMenuItem } from '@affine/core/components/todo-progress/todo-progress-menu-item'; // [custom]
 import { useDetailPageHeaderResponsive } from '@affine/core/desktop/pages/workspace/detail-page/use-header-responsive';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import { EditorService } from '@affine/core/modules/editor';
@@ -430,6 +431,7 @@ const PageHeaderMenuItem = ({
       <HomePageMenuItem docId={pageId} />
       {/* [custom] lock the page against accidental edits */}
       <PageLockMenuItem docId={pageId} />
+      <TodoProgressMenuItem docId={pageId} />
       {!isJournal && (
         <MenuItem
           prefixIcon={<DuplicateIcon />}
