@@ -33,6 +33,9 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { ParagraphBlockConfigExtension } from './paragraph-block-config.js';
 import { paragraphBlockStyles } from './styles.js';
 
+// [custom] hide AFFiNE's "H1/H2/H3" hover label next to headings
+const HEADING_ICON_SHOWN = false;
+
 export class ParagraphBlockComponent extends CaptionedBlockComponent<ParagraphBlockModel> {
   static override styles = paragraphBlockStyles;
 
@@ -305,7 +308,8 @@ export class ParagraphBlockComponent extends CaptionedBlockComponent<ParagraphBl
           })}
         >
           ${
-            this.model.props.type$.value.startsWith('h')
+            // [custom] the "H1/H2/H3" label next to headings is hidden
+            HEADING_ICON_SHOWN && this.model.props.type$.value.startsWith('h')
               ? html`
                   <affine-paragraph-heading-icon
                     .model=${this.model}
