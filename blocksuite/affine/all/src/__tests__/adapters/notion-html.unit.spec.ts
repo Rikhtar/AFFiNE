@@ -1366,6 +1366,51 @@ describe('notion html to snapshot', () => {
     expect(nanoidReplacement(rawBlockSnapshot)).toEqual(blockSnapshot);
   });
 
+  // [custom] links in text cells and Notion URL columns survive the import
+  test('table cells keep links', async () => {
+    const html = `<div class="page-body"><div class="collection-content">
+<h4 class="collection-title">Links</h4>
+<table class="collection-content"><thead><tr>
+<th><span class="icon property-icon"><svg class="typesTitle"></svg></span>Name</th>
+<th><span class="icon property-icon"><svg class="typesText"></svg></span>Notes</th>
+<th><span class="icon property-icon"><svg class="typesUrl"></svg></span>Website</th>
+</tr></thead><tbody><tr id="row-1">
+<td class="cell-title"><a href="https://www.notion.so/Row-1">Row 1</a></td>
+<td class="cell-notes">See <a href="https://example.com/docs">the docs</a> here</td>
+<td class="cell-web"><a href="https://affine.pro" class="url-value">https://affine.pro</a></td>
+</tr></tbody></table></div></div>`;
+    const adapter = new NotionHtmlAdapter(createJob(), provider);
+    const snapshot = await adapter.toBlockSnapshot({ file: html });
+    const find = (block: BlockSnapshot): BlockSnapshot | undefined =>
+      block.flavour === 'affine:database'
+        ? block
+        : block.children.map(find).find(Boolean);
+    const database = find(snapshot);
+    expect(database).toBeDefined();
+    const columns = database!.props.columns as { id: string; type: string }[];
+    const cells = Object.values(
+      database!.props.cells as Record<
+        string,
+        Record<string, { value: unknown }>
+      >
+    )[0];
+    const notes = columns.find(c => c.type === 'rich-text')!;
+    const web = columns.find(c => c.type === 'link')!;
+    expect(web).toBeDefined();
+    expect(cells[web.id].value).toBe('https://affine.pro');
+    expect(
+      (
+        cells[notes.id].value as {
+          delta: { insert: string; attributes?: { link?: string } }[];
+        }
+      ).delta
+    ).toEqual([
+      { insert: 'See ' },
+      { insert: 'the docs', attributes: { link: 'https://example.com/docs' } },
+      { insert: ' here' },
+    ]);
+  });
+
   test('table', async () => {
     const html = `<div class="page-body">
       <div id="11f088dd-6fdb-80d1-82fa-cbdf6e445620" class="collection-content">
@@ -1579,7 +1624,7 @@ describe('notion html to snapshot', () => {
                     '$blocksuite:internal:text$': true,
                     delta: [
                       {
-                        insert: ' Not started ',
+                        insert: 'Not started',
                       },
                     ],
                   },
@@ -1608,7 +1653,7 @@ describe('notion html to snapshot', () => {
                     '$blocksuite:internal:text$': true,
                     delta: [
                       {
-                        insert: ' Not started ',
+                        insert: 'Not started',
                       },
                     ],
                   },
@@ -1637,7 +1682,7 @@ describe('notion html to snapshot', () => {
                     '$blocksuite:internal:text$': true,
                     delta: [
                       {
-                        insert: ' Not started ',
+                        insert: 'Not started',
                       },
                     ],
                   },

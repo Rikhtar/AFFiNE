@@ -16,6 +16,17 @@ const ColumnClassMap: Record<string, string> = {
   typesText: 'rich-text',
   typesTitle: 'title',
   typesDate: 'date',
+  typesUrl: 'link', // [custom] Notion URL property → AFFiNE Link column
+};
+
+// [custom] trim only the start and end of a cell (keep spaces around links)
+const trimDelta = <T extends { insert: string }>(delta: T[]): T[] => {
+  const result = delta.map(op => ({ ...op }));
+  const first = result[0];
+  if (first) first.insert = first.insert.trimStart();
+  const last = result.at(-1);
+  if (last) last.insert = last.insert.trimEnd();
+  return result.filter(op => op.insert.length > 0);
 };
 
 const NotionDatabaseToken = '.collection-content';
@@ -269,6 +280,31 @@ export const databaseBlockNotionHtmlAdapterMatcher: BlockNotionHtmlAdapterMatche
                       value: number,
                     };
                   }
+                } else if (column.type === 'link') {
+                  // [custom] URL cell: <a href="…">…</a>
+                  const anchor = HastUtils.querySelector(child, 'a');
+                  const href =
+                    anchor && typeof anchor.properties?.href === 'string'
+                      ? anchor.properties.href
+                      : '';
+                  row[column.id] = {
+                    columnId: column.id,
+                    value: href || HastUtils.getTextContent(child).trim(),
+                  };
+                } else if (column.type === 'rich-text') {
+                  // [custom] keep links (and bold/italic…) in text cells
+                  row[column.id] = {
+                    columnId: column.id,
+                    value: {
+                      '$blocksuite:internal:text$': true,
+                      delta: trimDelta(
+                        deltaConverter.astToDelta(child, {
+                          pageMap,
+                          trim: false,
+                        })
+                      ),
+                    },
+                  };
                 } else {
                   row[column.id] = {
                     columnId: column.id,

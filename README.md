@@ -36,6 +36,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 
 **Notion import**
 - **Database names stay plain text** — when you export from Notion *without* subpages, Notion links every row name to notion.so. Those names now import as plain text, like in Notion (rows whose pages are in the export still link to the imported pages).
+- **Links in table cells are kept** — text cells keep their links (and bold/italic), and Notion *URL* columns become AFFiNE *Link* columns instead of plain text.
 
 **Icons**
 - **All 632 AFFiNE icons** (instead of ~120).
@@ -57,12 +58,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-33` (9 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-34` (9 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-34` | 9 Dec 2026 | Notion import: links in table text cells kept, URL columns → Link columns |
 | `-33` | 9 Dec 2026 | Ctrl+click picks separate records in a table |
 | `-32` | 9 Dec 2026 | Shift+click range selection for cells and row checkboxes |
 | `-31` | 9 Dec 2026 | Delete on several selected empty rows deletes them |
