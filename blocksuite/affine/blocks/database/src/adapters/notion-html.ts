@@ -151,7 +151,19 @@ export const databaseBlockNotionHtmlAdapterMatcher: BlockNotionHtmlAdapterMatche
                       props: {
                         text: {
                           '$blocksuite:internal:text$': true,
-                          delta: deltaConverter.astToDelta(child, { pageMap }),
+                          // [custom] a row name whose page is not in the export
+                          // (e.g. exported without subpages) links to notion.so —
+                          // keep it as plain text like in Notion
+                          delta: deltaConverter
+                            .astToDelta(child, { pageMap })
+                            .map(delta => {
+                              if (!delta.attributes?.link) return delta;
+                              const { link: _link, ...attributes } =
+                                delta.attributes;
+                              return Object.keys(attributes).length
+                                ? { ...delta, attributes }
+                                : { insert: delta.insert };
+                            }),
                         },
                         type: 'text',
                       },

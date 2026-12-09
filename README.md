@@ -29,6 +29,9 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 - **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
 - **Date ranges** — Notion-style *End date* switch: `01.01.2026 → 01.01.2027`.
 
+**Notion import**
+- **Database names stay plain text** — when you export from Notion *without* subpages, Notion links every row name to notion.so. Those names now import as plain text, like in Notion (rows whose pages are in the export still link to the imported pages).
+
 **Icons**
 - **All 632 AFFiNE icons** (instead of ~120).
 - **Lucide icons** in three styles: Outline (2,355), Filled (2,030) and Duotone (1,431), with search.
@@ -49,12 +52,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-23` (9 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-24` (9 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-24` | 9 Dec 2026 | Notion import: database row names no longer link to notion.so when exported without subpages |
 | `-23` | 9 Dec 2026 | Deleting a page's line/card moves the page to Trash (with Undo), so it leaves All docs |
 | `-22` | 7 Dec 2026 | Holding a page link and dropping it between lines now moves the line (no more page card / copy) |
 | `-21` | 7 Dec 2026 | Dotted and Long dash line styles on the whiteboard |

@@ -1660,9 +1660,6 @@ describe('notion html to snapshot', () => {
                   delta: [
                     {
                       insert: 'https://affine.pro',
-                      attributes: {
-                        link: 'https://www.notion.so/https-affine-pro-ed3d2ae962f5433a90499ddbd1c81ac5?pvs=21',
-                      },
                     },
                   ],
                 },
@@ -1680,9 +1677,6 @@ describe('notion html to snapshot', () => {
                   delta: [
                     {
                       insert: 'Untitled',
-                      attributes: {
-                        link: 'https://www.notion.so/ed3d2ae962f5433a90499ddbd1c81ac5?pvs=21',
-                      },
                     },
                   ],
                 },
@@ -1700,9 +1694,6 @@ describe('notion html to snapshot', () => {
                   delta: [
                     {
                       insert: 'Untitled',
-                      attributes: {
-                        link: 'https://www.notion.so/ed3d2ae962f5433a90499ddbd1c81ac5?pvs=21',
-                      },
                     },
                   ],
                 },
