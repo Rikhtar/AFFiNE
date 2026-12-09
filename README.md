@@ -11,6 +11,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 - **Home page** — pick any page as your workspace's home page (page ⋯ → *Set as home page*). AFFiNE opens it on start and when you switch workspace, and a **Home** button appears in the sidebar. Each workspace has its own.
 - **"in Home" label in All docs** — every page that sits anywhere inside your home page (at any depth) is marked *in Home*, so pages without the label are the ones you still need to file.
 - **Drag a page into another page** (Notion-style) — drag a page line (or hold the page link itself) onto the middle of another page line: it gets a blue box, drop, and the page moves inside it. Dropping it between lines just moves the line — no page card or copy is created.
+- **Deleting a page line really deletes the page** (Notion-style) — when you delete the line or card of a page that isn't linked anywhere else, the page (and the pages only inside it) goes to **Trash**, so it disappears from *All docs*. A message with **Undo** appears (Ctrl+Z works too). Pages still linked from another page, cut & paste, moving by drag and your home page are never trashed. Empty the Trash to delete for good.
 - **Sidebar updates instantly** when you reorder pages inside a page (no more collapsing/expanding).
 - **Real Duplicate** — *Duplicate* on a page link makes an independent copy of the page **and every page inside it** (links inside the copies point to the copies). The old behaviour is kept as *Duplicate Link*.
 - **Page lock** — page ⋯ → *Lock page* protects a page against accidental edits (also on the whiteboard: nothing can be moved). Click *Locked* to edit for this visit; it locks again when you leave.
@@ -48,12 +49,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-22` (7 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-23` (9 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-23` | 9 Dec 2026 | Deleting a page's line/card moves the page to Trash (with Undo), so it leaves All docs |
 | `-22` | 7 Dec 2026 | Holding a page link and dropping it between lines now moves the line (no more page card / copy) |
 | `-21` | 7 Dec 2026 | Dotted and Long dash line styles on the whiteboard |
 | `-20` | 7 Dec 2026 | Shift straight lines also when dragging the start/end of an existing line |

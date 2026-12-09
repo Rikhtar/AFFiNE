@@ -26,6 +26,19 @@ export class PageInsideService extends Service {
     new Map<string, Set<string>>()
   );
 
+  /** page id -> pages that link to it ([custom] used by page-auto-trash) */
+  readonly parents$ = this.links$.map(links => {
+    const parents = new Map<string, string[]>();
+    for (const [source, targets] of links) {
+      for (const target of targets) {
+        const list = parents.get(target);
+        if (list) list.push(source);
+        else parents.set(target, [source]);
+      }
+    }
+    return parents;
+  });
+
   /**
    * Every page inside the workspace's home page (also pages inside those
    * pages, at any depth). Empty when no home page is set.

@@ -9,6 +9,7 @@ import {
   fontStyleOptions,
 } from '@affine/core/modules/editor-setting';
 import { FeatureFlagService } from '@affine/core/modules/feature-flag';
+import { PageAutoTrashService } from '@affine/core/modules/page-auto-trash';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import track from '@affine/track';
 import { appendParagraphCommand } from '@blocksuite/affine/blocks/paragraph';
@@ -306,6 +307,13 @@ export const BlockSuiteEditor = (props: EditorProps) => {
       ? `'Twemoji Country Flags', ${customFontFamily}, ${fontStyle.value}`
       : fontStyle.value;
   }, [settings.customFontFamily, settings.fontFamily]);
+
+  // [custom] deleting a page line sends that page to the Trash (Notion-style)
+  const pageAutoTrash = useService(PageAutoTrashService);
+  useEffect(() => {
+    if (props.page.readonly) return;
+    return pageAutoTrash.watchStore(props.page);
+  }, [pageAutoTrash, props.page]);
 
   useEffect(() => {
     if (props.page.root) {

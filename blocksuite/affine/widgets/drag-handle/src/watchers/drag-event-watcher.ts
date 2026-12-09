@@ -37,6 +37,7 @@ import {
   getBlockComponentsExcludeSubtrees,
   getRectByBlockComponent,
   getScrollContainer,
+  markPageLinksMoved,
   matchModels,
 } from '@blocksuite/affine-shared/utils';
 import {
@@ -276,6 +277,12 @@ export class DragEventWatcher {
 
     const source = this.std.store;
     let title = '';
+    // [custom] these page lines are moved, not deleted (no auto-trash)
+    markPageLinksMoved(
+      snapshot.content
+        .map(linkedPageIdOfSnapshot)
+        .filter((id): id is string => !!id)
+    );
     try {
       await provider.withDocStore(pageId, async target => {
         if (target.readonly) throw new Error('page-locked');

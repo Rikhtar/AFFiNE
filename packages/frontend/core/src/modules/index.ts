@@ -47,6 +47,7 @@ import { configureNavigationPanelModule } from './navigation-panel';
 import { configureNotificationModule } from './notification';
 import { configureOpenInApp } from './open-in-app';
 import { configureOrganizeModule } from './organize';
+import { configurePageAutoTrashModule } from './page-auto-trash';
 import { configurePageInsideModule } from './page-inside';
 import { configurePageLockModule } from './page-lock';
 import { configurePaywallModule } from './paywall';
@@ -132,6 +133,7 @@ export function configureCommonModules(framework: Framework) {
   // [custom] page lock
   configurePageLockModule(framework);
   configurePageInsideModule(framework); // [custom]
+  configurePageAutoTrashModule(framework); // [custom]
   configureBlobManagementModule(framework);
   configureMediaModule(framework);
   configureImportClipperModule(framework);
