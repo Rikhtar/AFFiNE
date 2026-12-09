@@ -116,12 +116,9 @@ export class TableRowView extends SignalWatcher(
     }
     /* [custom] sub-items */
     .dv-sub-item-prefix {
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      height: 34px;
-      box-sizing: border-box;
+      position: absolute;
+      top: 7px;
+      z-index: 1;
     }
     .dv-sub-item-toggle {
       width: 20px;
@@ -308,7 +305,10 @@ export class TableRowView extends SignalWatcher(
             !!view.subItemTree$.value.children.get(this.rowId)?.length;
           const folded =
             hasChildren && view.subItemCollapsed$.value.has(this.rowId);
-          const prefixWidth = subItem ? depth * 20 + 24 : 0;
+          // names only move right once the table has sub-items
+          const anySubItems =
+            subItem && view.subItemTree$.value.children.size > 0;
+          const prefixWidth = anySubItems ? depth * 20 + 22 : 0;
           const progress = subItem
             ? view.subItemProgress(this.rowId)
             : undefined;
@@ -319,10 +319,10 @@ export class TableRowView extends SignalWatcher(
           return html`
             <div style="display: flex;position: relative;">
               ${
-                subItem
+                subItem && hasChildren
                   ? html`<div
                       class="dv-sub-item-prefix"
-                      style="width:${prefixWidth}px"
+                      style="left:${prefixWidth - 22}px"
                     >
                       ${
                         hasChildren
@@ -343,7 +343,11 @@ export class TableRowView extends SignalWatcher(
               <dv-table-view-cell-container
                 class="database-cell"
                 style=${styleMap({
-                  width: `${column.width$.value - prefixWidth}px`,
+                  width: `${column.width$.value}px`,
+                  // [custom] sub-items: indent inside the cell, so the cell
+                  // keeps its place (selection box, column lines)
+                  paddingLeft: prefixWidth ? `${prefixWidth}px` : undefined,
+                  boxSizing: prefixWidth ? 'border-box' : undefined,
                   border: i === 0 ? 'none' : undefined,
                 })}
                 .tableViewLogic="${this.tableViewLogic}"

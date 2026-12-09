@@ -202,6 +202,18 @@ export class HeaderAreaTextCell extends BaseCellRenderer<Text, string> {
   }
 
   private readonly _handleKeyDown = (event: KeyboardEvent) => {
+    // [custom] Enter finishes the name (Notion-style); Shift+Enter = new line
+    if (
+      event.key === 'Enter' &&
+      !event.shiftKey &&
+      !event.isComposing &&
+      this.isEditing$.value
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.selectCurrentCell(false);
+      return;
+    }
     if (event.key !== 'Escape') {
       if (event.key === 'Tab') {
         event.preventDefault();

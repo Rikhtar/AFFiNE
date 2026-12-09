@@ -68,7 +68,10 @@ export class TableViewUILogic extends DataViewUILogicBase<
         name: 'Sub-items',
         prefix: SubNodeIcon(),
         on: view.subItems$.value,
-        onChange: on => view.subItemsSet(on),
+        // the switch passes the new value; clicking the row text passes the
+        // current one (AFFiNE default) — treat that as a toggle too
+        onChange: on =>
+          view.subItemsSet(on === view.subItems$.value ? !on : on),
         testId: 'dv-sub-items-switch',
       }),
     ];

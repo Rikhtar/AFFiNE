@@ -172,10 +172,18 @@ export class TableDragController implements ReactiveController {
   showIndicator = (evt: MouseEvent, dragRowId?: string) => {
     const position = this.getInsertPosition(evt, dragRowId);
     if (position?.into) {
+      // keep the box inside the visible part of a wide (scrolled) table
+      const visible =
+        this.logic.scrollContainer$.value?.getBoundingClientRect();
+      const left = Math.max(position.x, visible?.left ?? position.x);
+      const right = Math.min(
+        position.x + position.width,
+        visible?.right ?? position.x + position.width
+      );
       this.dropPreview.displayBox(
-        position.x,
+        left,
         position.y,
-        position.width,
+        Math.max(right - left, 40),
         position.height ?? 34
       );
     } else if (position) {
