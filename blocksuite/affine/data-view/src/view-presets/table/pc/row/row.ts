@@ -1,6 +1,10 @@
 import { popupTargetFromElement } from '@blocksuite/affine-components/context-menu';
 import { SignalWatcher, WithDisposable } from '@blocksuite/global/lit';
-import { CenterPeekIcon, MoreHorizontalIcon } from '@blocksuite/icons/lit';
+import {
+  ArrowDownSmallIcon,
+  CenterPeekIcon,
+  MoreHorizontalIcon,
+} from '@blocksuite/icons/lit';
 import { ShadowlessElement } from '@blocksuite/std';
 import { cssVarV2 } from '@toeverything/theme/v2';
 import { css, nothing, unsafeCSS } from 'lit';
@@ -109,6 +113,55 @@ export class TableRowView extends SignalWatcher(
       color: var(--affine-icon-color);
       width: 16px;
       height: 16px;
+    }
+    /* [custom] sub-items */
+    .dv-sub-item-prefix {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 34px;
+      box-sizing: border-box;
+    }
+    .dv-sub-item-toggle {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--affine-icon-color);
+      transition: transform 0.15s ease;
+    }
+    .dv-sub-item-toggle:hover {
+      background: var(--affine-hover-color);
+    }
+    .dv-sub-item-toggle.folded {
+      transform: rotate(-90deg);
+    }
+    .dv-sub-item-toggle svg {
+      width: 16px;
+      height: 16px;
+    }
+    .dv-sub-item-count {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      font-size: 12px;
+      line-height: 18px;
+      padding: 0 6px;
+      border-radius: 9px;
+      color: var(--affine-text-secondary-color);
+      background: var(--affine-background-secondary-color);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .dv-sub-item-count.all-done {
+      color: var(--affine-success-color, #0da26b);
+    }
+    .affine-database-block-row:hover .dv-sub-item-count {
+      visibility: hidden;
     }
     .data-view-table-view-drag-handler {
       width: 4px;
@@ -245,12 +298,52 @@ export class TableRowView extends SignalWatcher(
               this.selectionController
             );
           };
+          // [custom] sub-items: indent, fold arrow and count on the name
+          const subItem =
+            view.subItemsActive$.value &&
+            column.view.mainProperties$.value.titleColumn === column.id;
+          const depth = subItem ? view.subItemDepth(this.rowId) : 0;
+          const hasChildren =
+            subItem &&
+            !!view.subItemTree$.value.children.get(this.rowId)?.length;
+          const folded =
+            hasChildren && view.subItemCollapsed$.value.has(this.rowId);
+          const prefixWidth = subItem ? depth * 20 + 24 : 0;
+          const progress = subItem
+            ? view.subItemProgress(this.rowId)
+            : undefined;
+          const toggle = (e: MouseEvent) => {
+            e.stopPropagation();
+            view.subItemToggle(this.rowId);
+          };
           return html`
-            <div style="display: flex;">
+            <div style="display: flex;position: relative;">
+              ${
+                subItem
+                  ? html`<div
+                      class="dv-sub-item-prefix"
+                      style="width:${prefixWidth}px"
+                    >
+                      ${
+                        hasChildren
+                          ? html`<div
+                              class="dv-sub-item-toggle ${folded ? 'folded' : ''}"
+                              data-testid="dv-sub-item-toggle"
+                              @click=${toggle}
+                              @mousedown=${(e: MouseEvent) =>
+                                e.stopPropagation()}
+                            >
+                              ${ArrowDownSmallIcon()}
+                            </div>`
+                          : nothing
+                      }
+                    </div>`
+                  : nothing
+              }
               <dv-table-view-cell-container
                 class="database-cell"
                 style=${styleMap({
-                  width: `${column.width$.value}px`,
+                  width: `${column.width$.value - prefixWidth}px`,
                   border: i === 0 ? 'none' : undefined,
                 })}
                 .tableViewLogic="${this.tableViewLogic}"
@@ -265,6 +358,30 @@ export class TableRowView extends SignalWatcher(
                 data-column-index="${i}"
               >
               </dv-table-view-cell-container>
+              ${
+                progress
+                  ? html`<div
+                      class="dv-sub-item-count ${
+                        progress.done !== undefined &&
+                        progress.done === progress.total
+                          ? 'all-done'
+                          : ''
+                      }"
+                      data-testid="dv-sub-item-count"
+                      title=${
+                        progress.done === undefined
+                          ? `${progress.total} sub-items`
+                          : `${progress.done} of ${progress.total} sub-items done`
+                      }
+                    >
+                      ${
+                        progress.done === undefined
+                          ? progress.total
+                          : `${progress.done}/${progress.total}`
+                      }
+                    </div>`
+                  : nothing
+              }
               <div class="${cellDivider}"></div>
             </div>
             ${

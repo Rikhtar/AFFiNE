@@ -9,6 +9,7 @@ import {
   ExpandFullIcon,
   MoveLeftIcon,
   MoveRightIcon,
+  SubNodeIcon,
 } from '@blocksuite/icons/lit';
 import { html } from 'lit';
 
@@ -30,6 +31,49 @@ export const openDetail = (
       selection.selection = old;
     },
   });
+};
+
+// [custom] sub-items: row menu entries (only while the tree is shown)
+const subItemMenuItems = (
+  selectionController: TableSelectionController,
+  rowId: string
+) => {
+  const view = selectionController.view;
+  if (!view.subItemsActive$.value) return [];
+  const parentId = view.subItemParent(rowId);
+  const items = [
+    menu.action({
+      name: 'Add Sub-item',
+      prefix: SubNodeIcon(),
+      select: () => {
+        selectionController.insertSubItem(rowId);
+      },
+    }),
+  ];
+  if (parentId) {
+    items.push(
+      menu.action({
+        name: 'Move Out of Parent',
+        prefix: html` <div
+          style="transform: rotate(180deg);display:flex;align-items:center;"
+        >
+          ${MoveRightIcon()}
+        </div>`,
+        select: () => {
+          const grandParent = view.subItemParent(parentId) ?? null;
+          view.subItemSetParent(rowId, grandParent);
+          view
+            .rowGetOrCreate(rowId)
+            .move(
+              grandParent
+                ? view.subItemInsertPosition(grandParent)
+                : { id: parentId, before: false }
+            );
+        },
+      })
+    );
+  }
+  return [menu.group({ name: '', items })];
 };
 
 export const popRowMenu = (
@@ -116,6 +160,7 @@ export const popRowMenu = (
         }),
       ],
     }),
+    ...subItemMenuItems(selectionController, row.id),
     menu.group({
       items: [
         menu.action({

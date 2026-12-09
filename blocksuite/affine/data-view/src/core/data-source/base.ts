@@ -6,7 +6,7 @@ import {
   type GeneralServiceIdentifier,
   type ServiceProvider,
 } from '@blocksuite/global/di';
-import { computed, type ReadonlySignal } from '@preact/signals-core';
+import { computed, type ReadonlySignal, signal } from '@preact/signals-core';
 
 import type { TypeInstance } from '../logical/type.js';
 import type { PropertyMetaConfig } from '../property/property-config.js';
@@ -42,6 +42,10 @@ export interface DataSource {
   rows$: ReadonlySignal<string[]>;
   rowAdd(InsertToPosition: InsertToPosition | number): string;
   rowDelete(ids: string[]): void;
+  /** [custom] sub-items: row id → parent row id (empty when unsupported) */
+  rowParents$: ReadonlySignal<Record<string, string>>;
+  rowParentSet(rowId: string, parentId: string | null): void;
+  subItemsSupported: boolean;
   rowMove(rowId: string, position: InsertToPosition): void;
 
   propertyMetas$: ReadonlySignal<PropertyMetaConfig[]>;
@@ -169,6 +173,13 @@ export abstract class DataSourceBase implements DataSource {
   ): ReadonlySignal<unknown | undefined> {
     return computed(() => this.cellValueGet(rowId, propertyId));
   }
+
+  // [custom] sub-items; not supported by default (database block overrides)
+  rowParents$: ReadonlySignal<Record<string, string>> = signal({});
+
+  rowParentSet(_rowId: string, _parentId: string | null): void {}
+
+  subItemsSupported = false;
 
   // [custom] not supported by default; the database block overrides these
   cellExtraGet(_rowId: string, _propertyId: string, _key: string): unknown {

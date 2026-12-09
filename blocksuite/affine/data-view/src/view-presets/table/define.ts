@@ -18,6 +18,8 @@ type DataType = {
   groupBy?: GroupBy;
   groupProperties?: GroupProperty[];
   sort?: Sort;
+  /** [custom] Notion-style sub-items (rows nested under rows) */
+  subItems?: boolean;
   header?: {
     titleColumn?: string;
     iconColumn?: string;

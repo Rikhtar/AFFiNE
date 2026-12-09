@@ -2,7 +2,7 @@ import {
   insertPositionToIndex,
   type InsertToPosition,
 } from '@blocksuite/affine-shared/utils';
-import { computed, type ReadonlySignal } from '@preact/signals-core';
+import { computed, type ReadonlySignal, signal } from '@preact/signals-core';
 
 import { evalFilter } from '../../core/filter/eval.js';
 import { generateDefaultValues } from '../../core/filter/generate-default-values.js';
@@ -317,7 +317,205 @@ export class TableSingleView extends SingleViewBase<TableViewData> {
   }
 
   override rowsMapping(rows: Row[]) {
+    // [custom] sub-items: rows in tree order (folded sub-items left out)
+    if (this.subItemsActive$.value) {
+      return this.subItemTree$.value.order;
+    }
     return this.sortManager.sort(super.rowsMapping(rows));
+  }
+
+  // ---------------------------------------------------------------------
+  // [custom] Sub-items (Notion-style): a row can be nested under another
+  // row. The parent of each row is stored by the data source; this view
+  // shows the rows as a tree when the view's "Sub-items" switch is on.
+  // ---------------------------------------------------------------------
+
+  get subItemsSupported() {
+    return this.dataSource.subItemsSupported;
+  }
+
+  /** The view's "Sub-items" switch (table ⋯ menu). */
+  subItems$ = computed(
+    () => this.dataSource.subItemsSupported && !!this.data$.value?.subItems
+  );
+
+  /** Tree shown right now (not while the table is grouped). */
+  subItemsActive$ = computed(
+    () => this.subItems$.value && !this.groupTrait.property$.value
+  );
+
+  subItemsSet(on: boolean) {
+    this.dataUpdate(() => ({ subItems: on }));
+  }
+
+  /** Valid parents only: the parent exists and there is no loop. */
+  subItemParents$ = computed(() => {
+    const raw = this.dataSource.rowParents$.value;
+    const exists = new Set(this.dataSource.rows$.value);
+    const result = new Map<string, string>();
+    for (const [rowId, parentId] of Object.entries(raw)) {
+      if (!exists.has(rowId) || !exists.has(parentId)) continue;
+      let cursor: string | undefined = parentId;
+      const seen = new Set([rowId]);
+      let loop = false;
+      while (cursor) {
+        if (seen.has(cursor)) {
+          loop = true;
+          break;
+        }
+        seen.add(cursor);
+        cursor = exists.has(raw[cursor] ?? '') ? raw[cursor] : undefined;
+      }
+      if (!loop) result.set(rowId, parentId);
+    }
+    return result;
+  });
+
+  /** All sub-items of each row (ignores filters), in row order. */
+  subItemChildren$ = computed(() => {
+    const parents = this.subItemParents$.value;
+    const children = new Map<string, string[]>();
+    for (const rowId of this.dataSource.rows$.value) {
+      const parentId = parents.get(rowId);
+      if (!parentId) continue;
+      const list = children.get(parentId);
+      if (list) list.push(rowId);
+      else children.set(parentId, [rowId]);
+    }
+    return children;
+  });
+
+  subItemParent(rowId: string) {
+    return this.subItemParents$.value.get(rowId);
+  }
+
+  /** rowId is parentId or one of its sub-items (at any depth). */
+  isSubItemOf(rowId: string, parentId: string) {
+    let cursor: string | undefined = rowId;
+    while (cursor) {
+      if (cursor === parentId) return true;
+      cursor = this.subItemParents$.value.get(cursor);
+    }
+    return false;
+  }
+
+  /** Folded rows, remembered per view in this browser. */
+  private readonly subItemCollapsedKey = `affine:custom:sub-items-folded:${this.id}`;
+
+  subItemCollapsed$ = signal<Set<string>>(this.loadSubItemCollapsed());
+
+  private loadSubItemCollapsed() {
+    try {
+      const raw = localStorage.getItem(
+        `affine:custom:sub-items-folded:${this.id}`
+      );
+      return new Set<string>(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      return new Set<string>();
+    }
+  }
+
+  subItemToggle(rowId: string, collapsed?: boolean) {
+    const next = new Set(this.subItemCollapsed$.value);
+    const fold = collapsed ?? !next.has(rowId);
+    if (fold) next.add(rowId);
+    else next.delete(rowId);
+    this.subItemCollapsed$.value = next;
+    try {
+      localStorage.setItem(this.subItemCollapsedKey, JSON.stringify([...next]));
+    } catch {
+      // storage may be unavailable; folding still works for this visit
+    }
+  }
+
+  /**
+   * Rows in tree order. Sorting happens within each level; a row that
+   * matches a filter/search also shows its parents.
+   */
+  subItemTree$ = computed(() => {
+    const allRows = this.rowsRaw$.value;
+    const matching = this.sortManager.sort(super.rowsMapping(allRows));
+    const parents = this.subItemParents$.value;
+    const shown = new Set(matching.map(row => row.rowId));
+    for (const row of matching) {
+      let parent = parents.get(row.rowId);
+      while (parent && !shown.has(parent)) {
+        shown.add(parent);
+        parent = parents.get(parent);
+      }
+    }
+    const ordered =
+      shown.size === matching.length
+        ? matching
+        : this.sortManager.sort(allRows.filter(row => shown.has(row.rowId)));
+    const children = new Map<string, Row[]>();
+    const roots: Row[] = [];
+    for (const row of ordered) {
+      const parent = parents.get(row.rowId);
+      if (parent && shown.has(parent)) {
+        const list = children.get(parent);
+        if (list) list.push(row);
+        else children.set(parent, [row]);
+      } else {
+        roots.push(row);
+      }
+    }
+    const collapsed = this.subItemCollapsed$.value;
+    const order: Row[] = [];
+    const depth = new Map<string, number>();
+    const visit = (row: Row, level: number) => {
+      order.push(row);
+      depth.set(row.rowId, level);
+      if (collapsed.has(row.rowId)) return;
+      for (const child of children.get(row.rowId) ?? []) {
+        visit(child, level + 1);
+      }
+    };
+    roots.forEach(row => visit(row, 0));
+    return { order, depth, children };
+  });
+
+  /** Indent level of a row in the tree (0 when sub-items are off). */
+  subItemDepth(rowId: string) {
+    if (!this.subItemsActive$.value) return 0;
+    return this.subItemTree$.value.depth.get(rowId) ?? 0;
+  }
+
+  /** "done / total" of a row's direct sub-items (first checkbox column). */
+  subItemProgress(rowId: string) {
+    const children = this.subItemChildren$.value.get(rowId) ?? [];
+    if (!children.length) return undefined;
+    const checkbox = this.propertiesRaw$.value.find(
+      property => property.type$.value === 'checkbox'
+    );
+    if (!checkbox) return { done: undefined, total: children.length };
+    const done = children.filter(
+      id => this.cellGetOrCreate(id, checkbox.id).jsonValue$.value === true
+    ).length;
+    return { done, total: children.length };
+  }
+
+  /** Move a row under another row (or to the top level with null). */
+  subItemSetParent(rowId: string, parentId: string | null) {
+    if (parentId && this.isSubItemOf(parentId, rowId)) return false;
+    this.dataSource.rowParentSet(rowId, parentId);
+    if (parentId) this.subItemToggle(parentId, false);
+    return true;
+  }
+
+  /** Where a new / moved sub-item goes: after the parent's last sub-item. */
+  subItemInsertPosition(parentId: string): { id: string; before: boolean } {
+    const children = this.subItemChildren$.value.get(parentId) ?? [];
+    const last = children[children.length - 1];
+    return { id: last ?? parentId, before: false };
+  }
+
+  /** Add a new row as the last sub-item of parentId. */
+  subItemAdd(parentId: string) {
+    const position = this.subItemInsertPosition(parentId);
+    const id = this.rowAdd(position);
+    if (id) this.subItemSetParent(id, parentId);
+    return id;
   }
 
   readonly computedProperties$: ReadonlySignal<TableColumnData[]> = computed(

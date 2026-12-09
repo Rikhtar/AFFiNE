@@ -169,6 +169,25 @@ export class DatabaseBlockDataSource extends DataSourceBase {
     );
   });
 
+  // [custom] sub-items: row id → parent row id, stored on the database block
+  override rowParents$: ReadonlySignal<Record<string, string>> = computed(
+    () => ({ ...this._model.props.customRowParents$.value })
+  );
+
+  override subItemsSupported = true;
+
+  override rowParentSet(rowId: string, parentId: string | null): void {
+    const current = this._model.props.customRowParents ?? {};
+    if ((current[rowId] ?? null) === parentId) return;
+    const next: Record<string, string> = { ...current };
+    if (parentId) next[rowId] = parentId;
+    else delete next[rowId];
+    this.doc.captureSync();
+    this.doc.updateBlock(this._model, {
+      customRowParents: Object.keys(next).length ? next : undefined,
+    });
+  }
+
   rows$: ReadonlySignal<string[]> = computed(() => {
     return this._model.children.map(v => v.id);
   });
@@ -570,6 +589,25 @@ export class DatabaseBlockDataSource extends DataSourceBase {
 
   rowDelete(ids: string[]): void {
     this.doc.captureSync();
+    // [custom] sub-items of deleted rows move up to the nearest kept parent
+    const parents = this._model.props.customRowParents;
+    if (parents && Object.keys(parents).length) {
+      const deleted = new Set(ids);
+      const next: Record<string, string> = {};
+      for (const [rowId, parentId] of Object.entries(parents)) {
+        if (deleted.has(rowId)) continue;
+        let parent: string | undefined = parentId;
+        const seen = new Set<string>();
+        while (parent && deleted.has(parent) && !seen.has(parent)) {
+          seen.add(parent);
+          parent = parents[parent];
+        }
+        if (parent && !deleted.has(parent)) next[rowId] = parent;
+      }
+      this.doc.updateBlock(this._model, {
+        customRowParents: Object.keys(next).length ? next : undefined,
+      });
+    }
     for (const id of ids) {
       const block = this.doc.getBlock(id);
       if (block) {

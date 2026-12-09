@@ -1,10 +1,11 @@
 import {
   menu,
+  type MenuConfig,
   popMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
 import type { InsertToPosition } from '@blocksuite/affine-shared/utils';
-import { AddCursorIcon } from '@blocksuite/icons/lit';
+import { AddCursorIcon, SubNodeIcon } from '@blocksuite/icons/lit';
 import { signal } from '@preact/signals-core';
 import type { TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
@@ -57,6 +58,21 @@ export class TableViewUILogic extends DataViewUILogicBase<
   clearSelection = () => {
     this.selectionController.clear();
   };
+
+  // [custom] table ⋯ menu: Notion-style sub-items switch
+  getViewOptionsSettingItems(): MenuConfig[] {
+    const view = this.view;
+    if (!view.subItemsSupported || view.readonly$.value) return [];
+    return [
+      menu.toggleSwitch({
+        name: 'Sub-items',
+        prefix: SubNodeIcon(),
+        on: view.subItems$.value,
+        onChange: on => view.subItemsSet(on),
+        testId: 'dv-sub-items-switch',
+      }),
+    ];
+  }
 
   addRow = (position: InsertToPosition) => {
     if (this.readonly) return;

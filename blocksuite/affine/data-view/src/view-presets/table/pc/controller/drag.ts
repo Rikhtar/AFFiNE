@@ -25,6 +25,7 @@ export class TableDragController implements ReactiveController {
           type: 'self';
           groupKey?: string;
           position: InsertToPosition;
+          into?: string; // [custom] sub-items: nest under this row
         }
       | { type: 'out'; callback: () => void },
       PointerEvent
@@ -43,12 +44,13 @@ export class TableDragController implements ReactiveController {
           }
           return;
         }
-        const result = this.showIndicator(evt);
+        const result = this.showIndicator(evt, rowView.rowId);
         if (result) {
           return {
             type: 'self',
             groupKey: result.groupKey,
             position: result.position,
+            into: result.into,
           };
         }
         return;
@@ -66,7 +68,36 @@ export class TableDragController implements ReactiveController {
           return;
         }
         if (result.type === 'self') {
-          const row = this.logic.view.rowGetOrCreate(rowView.rowId);
+          const view = this.logic.view;
+          const row = view.rowGetOrCreate(rowView.rowId);
+          // [custom] sub-items: nest, or take the parent of the drop place
+          if (view.subItemsActive$.value) {
+            const pos =
+              typeof result.position === 'object' ? result.position : undefined;
+            const target = result.into ?? pos?.id;
+            if (target && view.isSubItemOf(target, rowView.rowId)) return;
+            if (result.into) {
+              const position = view.subItemInsertPosition(result.into);
+              view.subItemSetParent(rowView.rowId, result.into);
+              if (position.id !== rowView.rowId) row.move(position);
+              return;
+            }
+            const targetId = pos?.id;
+            if (!targetId || !pos) return;
+            const firstChild =
+              !pos.before && !view.subItemCollapsed$.value.has(targetId)
+                ? view.subItemTree$.value.children.get(targetId)?.[0]
+                : undefined;
+            if (firstChild && firstChild.rowId !== rowView.rowId) {
+              view.subItemSetParent(rowView.rowId, targetId);
+              row.move({ id: firstChild.rowId, before: true });
+              return;
+            }
+            view.subItemSetParent(
+              rowView.rowId,
+              view.subItemParent(targetId) ?? null
+            );
+          }
           row.move(result.position, fromGroup, result.groupKey);
         }
       },
@@ -76,7 +107,8 @@ export class TableDragController implements ReactiveController {
   dropPreview = createDropPreview();
 
   getInsertPosition = (
-    evt: MouseEvent
+    evt: MouseEvent,
+    dragRowId?: string
   ):
     | {
         groupKey: string | undefined;
@@ -84,6 +116,8 @@ export class TableDragController implements ReactiveController {
         y: number;
         width: number;
         x: number;
+        into?: string;
+        height?: number;
       }
     | undefined => {
     const y = evt.y;
@@ -98,6 +132,27 @@ export class TableDragController implements ReactiveController {
       const row = rows.item(i);
       const rect = row.getBoundingClientRect();
       const mid = (rect.top + rect.bottom) / 2;
+      // [custom] sub-items: the middle half of a row = nest under it
+      const rowId = row.dataset.rowId as string;
+      if (
+        y < rect.bottom &&
+        dragRowId &&
+        rowId !== dragRowId &&
+        this.logic.view.subItemsActive$.value &&
+        y > rect.top + rect.height * 0.25 &&
+        y < rect.bottom - rect.height * 0.25
+      ) {
+        if (this.logic.view.isSubItemOf(rowId, dragRowId)) return;
+        return {
+          groupKey: row.groupKey,
+          position: { id: rowId, before: false },
+          into: rowId,
+          y: rect.top,
+          height: rect.height,
+          width: tableRect.width,
+          x: tableRect.left,
+        };
+      }
       if (y < rect.bottom) {
         return {
           groupKey: row.groupKey,
@@ -114,9 +169,16 @@ export class TableDragController implements ReactiveController {
     return;
   };
 
-  showIndicator = (evt: MouseEvent) => {
-    const position = this.getInsertPosition(evt);
-    if (position) {
+  showIndicator = (evt: MouseEvent, dragRowId?: string) => {
+    const position = this.getInsertPosition(evt, dragRowId);
+    if (position?.into) {
+      this.dropPreview.displayBox(
+        position.x,
+        position.y,
+        position.width,
+        position.height ?? 34
+      );
+    } else if (position) {
       this.dropPreview.display(position.x, position.y, position.width);
     } else {
       this.dropPreview.remove();
@@ -201,6 +263,20 @@ const createDropPreview = () => {
       div.style.left = `${x}px`;
       div.style.top = `${y - 2}px`;
       div.style.width = `${width}px`;
+      div.style.height = '2px';
+      div.style.backgroundColor = 'var(--affine-primary-color)';
+      div.style.border = 'none';
+    },
+    // [custom] sub-items: a box around the row the item will be nested in
+    displayBox(x: number, y: number, width: number, height: number) {
+      document.body.append(div);
+      div.style.left = `${x}px`;
+      div.style.top = `${y}px`;
+      div.style.width = `${width}px`;
+      div.style.height = `${height}px`;
+      div.style.backgroundColor = 'transparent';
+      div.style.border = '2px solid var(--affine-primary-color)';
+      div.style.boxSizing = 'border-box';
     },
     remove() {
       div.remove();

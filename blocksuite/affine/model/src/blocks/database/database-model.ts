@@ -17,6 +17,8 @@ export type DatabaseBlockProps = {
   cells: SerializedCells;
   columns: Array<ColumnDataType>;
   comments?: Record<string, boolean>;
+  /** [custom] sub-items: row id → parent row id */
+  customRowParents?: Record<string, string>;
 };
 
 export class DatabaseBlockModel extends BlockModel<DatabaseBlockProps> {}
@@ -29,6 +31,7 @@ export const DatabaseBlockSchema = defineBlockSchema({
     cells: Object.create(null),
     columns: [],
     comments: undefined,
+    customRowParents: undefined, // [custom] sub-items
   }),
   metadata: {
     role: 'hub',

@@ -230,6 +230,11 @@ export class TableSelectionController implements ReactiveController {
     before: boolean
   ) {
     const id = this.view.rowAdd({ before, id: rowId });
+    // [custom] a row inserted next to a sub-item gets the same parent
+    const parentId = this.view.subItemsActive$.value
+      ? this.view.subItemParent(rowId)
+      : undefined;
+    if (id && parentId) this.view.subItemSetParent(id, parentId);
     if (groupKey != null) {
       this.view.groupTrait.moveCardTo(id, undefined, groupKey, {
         before,
@@ -519,6 +524,24 @@ export class TableSelectionController implements ReactiveController {
     });
     this.handleDragEvent();
     this.handleSelectionChange();
+  }
+
+  /** [custom] add a new sub-item under rowId and start typing its name */
+  insertSubItem(rowId: string) {
+    const id = this.view.subItemAdd(rowId);
+    if (!id) return;
+    requestAnimationFrame(() => {
+      const index = this.logic.view.properties$.value.findIndex(
+        v => v.type$.value === 'title'
+      );
+      this.selection = TableViewAreaSelection.create({
+        focus: {
+          rowIndex: this.view.rows$.value.findIndex(v => v.rowId === id),
+          columnIndex: index,
+        },
+        isEditing: true,
+      });
+    });
   }
 
   insertRowAfter(groupKey: string | undefined, rowId: string) {

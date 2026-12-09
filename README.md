@@ -27,6 +27,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 - **"Page" wording in the `/` menu** — *New Page* and *Linked Page* instead of *New Doc* / *Linked Doc* (typing the old words still works).
 
 **Tables (databases)**
+- **Sub-items** (Notion-style) — table ⋯ → *Sub-items* on. Then a row's menu has *Add Sub-item* / *Move Out of Parent*, and dragging a row onto the **middle** of another row nests it (drop between rows to move it out again). Sub-items are indented under their parent with a fold arrow, at any depth. Parents show how many sub-items are done (*1/3*, first checkbox column) or just how many there are. Sorting works within each level; searching or filtering also shows the matching row's parents. Table view only (Kanban shows every item as its own card); while the table is grouped the rows are shown flat. Deleting a parent moves its sub-items up one level.
 - **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
 - **Date ranges** — Notion-style *End date* switch: `01.01.2026 → 01.01.2027`.
 
@@ -53,12 +54,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-26` (9 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-27` (9 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-27` | 9 Dec 2026 | Sub-items in table view (nesting, fold arrows, done count) |
 | `-26` | 9 Dec 2026 | Hide the "H1/H2/H3" label shown next to headings on hover |
 | `-25` | 9 Dec 2026 | To-do progress on links/cards is now optional: page ⋯ → *Show to-do progress* (off by default) |
 | `-24` | 9 Dec 2026 | Notion import: database row names no longer link to notion.so when exported without subpages |
@@ -78,7 +80,7 @@ Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (t
 
 ## 📝 Good to know
 - Made for the **web app in the browser** (desktop layout). The official desktop and mobile apps don't include these changes.
-- Some features store extra information that **only this version understands** (columns, progress blocks, dotted/long-dash lines, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
+- Some features store extra information that **only this version understands** (columns, progress blocks, sub-items, dotted/long-dash lines, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
 - A page counts as "inside" another page when that page links to it — the same rule AFFiNE's sidebar uses.
 - Columns are fixed 50/50 and can't be placed inside callouts or lists.
 - Every change in the code is marked with a `[custom]` comment.
