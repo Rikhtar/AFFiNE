@@ -78,10 +78,9 @@ export class TableHotkeysController implements ReactiveController {
     }
   }
 
-  /** [custom] every cell empty and no sub-items */
+  /** [custom] every cell empty (its sub-items are deleted with it) */
   private _isRowEmpty(rowId: string) {
     const view = this.logic.view;
-    if (view.subItemChildren$.value.get(rowId)?.length) return false;
     return view.propertiesRaw$.value.every(property => {
       const value = view.cellGetOrCreate(rowId, property.id).jsonValue$.value;
       if (value == null || value === false) return true;

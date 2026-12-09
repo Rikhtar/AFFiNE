@@ -27,8 +27,8 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 - **"Page" wording in the `/` menu** — *New Page* and *Linked Page* instead of *New Doc* / *Linked Doc* (typing the old words still works).
 
 **Tables (databases)**
-- **Sub-items** (Notion-style) — table ⋯ → *Sub-items* on. Then a row's menu has *Add Sub-item* / *Move Out of Parent*, and dragging a row onto the **middle** of another row nests it (drop between rows to move it out again). Sub-items are indented under their parent with a fold arrow, at any depth. Parents show how many sub-items are done (*1/3*, first checkbox column) or just how many there are. Sorting works within each level; searching or filtering also shows the matching row's parents. Table view only (Kanban shows every item as its own card); while the table is grouped the rows are shown flat. Deleting a parent moves its sub-items up one level.
-- **Delete / Backspace removes an empty row** — on a row where every cell is empty (e.g. a new record), pressing Delete (Entf) or Backspace on a selected cell deletes the row; rows with any content keep AFFiNE's behaviour (clear the cell). Ctrl+Z brings it back.
+- **Sub-items** (Notion-style) — table ⋯ → *Sub-items* on. Then a row's menu has *Add Sub-item* / *Move Out of Parent*, and dragging a row onto the **middle** of another row nests it (drop between rows to move it out again). Sub-items are indented under their parent with a fold arrow, at any depth. Parents show how many sub-items are done (*1/3*, first checkbox column) or just how many there are. Sorting works within each level; searching or filtering also shows the matching row's parents. Table view only (Kanban shows every item as its own card); while the table is grouped the rows are shown flat. Deleting a row also deletes its sub-items (Ctrl+Z brings them all back).
+- **Delete / Backspace removes an empty row** — on a row where every cell is empty (e.g. a new record, or a parent whose name you just cleared), pressing Delete (Entf) or Backspace on a selected cell deletes the row (with its sub-items); rows with any content keep AFFiNE's behaviour (clear the cell). Ctrl+Z brings it back.
 - **Enter finishes a row name** (Notion-style) instead of adding a new line; Shift+Enter still adds one.
 - **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
 - **Date ranges** — Notion-style *End date* switch: `01.01.2026 → 01.01.2027`.
@@ -56,12 +56,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-29` (9 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-30` (9 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-30` | 9 Dec 2026 | Deleting a row deletes its sub-items too; Entf on an emptied parent deletes it |
 | `-29` | 9 Dec 2026 | Delete/Backspace on an empty table row removes the row |
 | `-28` | 9 Dec 2026 | Sub-items fixes: selection box lines up, names only move once there are sub-items, drop box stays visible, whole "Sub-items" row toggles; Enter finishes a row name (Shift+Enter = new line) |
 | `-27` | 9 Dec 2026 | Sub-items in table view (nesting, fold arrows, done count) |

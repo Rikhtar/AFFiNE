@@ -589,20 +589,24 @@ export class DatabaseBlockDataSource extends DataSourceBase {
 
   rowDelete(ids: string[]): void {
     this.doc.captureSync();
-    // [custom] sub-items of deleted rows move up to the nearest kept parent
+    // [custom] sub-items are deleted together with their parent (Notion-style)
     const parents = this._model.props.customRowParents;
     if (parents && Object.keys(parents).length) {
       const deleted = new Set(ids);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const [rowId, parentId] of Object.entries(parents)) {
+          if (!deleted.has(rowId) && deleted.has(parentId)) {
+            deleted.add(rowId);
+            grew = true;
+          }
+        }
+      }
+      ids = [...deleted];
       const next: Record<string, string> = {};
       for (const [rowId, parentId] of Object.entries(parents)) {
-        if (deleted.has(rowId)) continue;
-        let parent: string | undefined = parentId;
-        const seen = new Set<string>();
-        while (parent && deleted.has(parent) && !seen.has(parent)) {
-          seen.add(parent);
-          parent = parents[parent];
-        }
-        if (parent && !deleted.has(parent)) next[rowId] = parent;
+        if (!deleted.has(rowId)) next[rowId] = parentId;
       }
       this.doc.updateBlock(this._model, {
         customRowParents: Object.keys(next).length ? next : undefined,
