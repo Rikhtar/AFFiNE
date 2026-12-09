@@ -33,6 +33,18 @@ export class TableHotkeysController implements ReactiveController {
     const { focus, rowsSelection, columnsSelection, isEditing, groupKey } =
       selection;
     if (focus && !isEditing) {
+      // [custom] Delete/Backspace on a completely empty row removes the row
+      if (!rowsSelection || rowsSelection.start === rowsSelection.end) {
+        const rowId = this.selectionController.getCellContainer(
+          groupKey,
+          focus.rowIndex,
+          focus.columnIndex
+        )?.dataset.rowId;
+        if (rowId && this._isRowEmpty(rowId)) {
+          this.selectionController.deleteRow(rowId);
+          return;
+        }
+      }
       if (rowsSelection && columnsSelection) {
         // multi cell
         for (let i = rowsSelection.start; i <= rowsSelection.end; i++) {
@@ -64,6 +76,19 @@ export class TableHotkeysController implements ReactiveController {
         }
       }
     }
+  }
+
+  /** [custom] every cell empty and no sub-items */
+  private _isRowEmpty(rowId: string) {
+    const view = this.logic.view;
+    if (view.subItemChildren$.value.get(rowId)?.length) return false;
+    return view.propertiesRaw$.value.every(property => {
+      const value = view.cellGetOrCreate(rowId, property.id).jsonValue$.value;
+      if (value == null || value === false) return true;
+      if (typeof value === 'string') return value.trim() === '';
+      if (Array.isArray(value)) return value.length === 0;
+      return false;
+    });
   }
 
   hostConnected() {
