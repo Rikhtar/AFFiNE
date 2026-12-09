@@ -46,6 +46,43 @@ export class TableHotkeysController implements ReactiveController {
         }
       }
       if (rowsSelection && columnsSelection) {
+        // [custom] several rows: completely empty rows are deleted (with
+        // their sub-items); rows with content only get the cells cleared
+        if (rowsSelection.end > rowsSelection.start) {
+          const emptyRows: string[] = [];
+          for (let i = rowsSelection.start; i <= rowsSelection.end; i++) {
+            const rowId = this.selectionController.getCellContainer(
+              groupKey,
+              i,
+              columnsSelection.start
+            )?.dataset.rowId;
+            if (rowId && this._isRowEmpty(rowId)) emptyRows.push(rowId);
+          }
+          if (emptyRows.length) {
+            const keep = new Set(emptyRows);
+            for (let i = rowsSelection.start; i <= rowsSelection.end; i++) {
+              for (
+                let j = columnsSelection.start;
+                j <= columnsSelection.end;
+                j++
+              ) {
+                const container = this.selectionController.getCellContainer(
+                  groupKey,
+                  i,
+                  j
+                );
+                const rowId = container?.dataset.rowId;
+                if (rowId && !keep.has(rowId) && container?.dataset.columnId) {
+                  container.column.valueSetFromString(rowId, '');
+                }
+              }
+            }
+            this.selectionController.selection = undefined;
+            this.logic.view.rowsDelete(emptyRows);
+            this.logic.ui$.value?.requestUpdate();
+            return;
+          }
+        }
         // multi cell
         for (let i = rowsSelection.start; i <= rowsSelection.end; i++) {
           const { start, end } = columnsSelection;
