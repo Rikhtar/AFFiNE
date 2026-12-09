@@ -55,10 +55,11 @@ export class RowSelectCheckbox extends SignalWatcher(
 
   override connectedCallback() {
     super.connectedCallback();
-    this.disposables.addFromEvent(this, 'click', () => {
+    this.disposables.addFromEvent(this, 'click', (e: MouseEvent) => {
       this.tableViewLogic.selectionController.toggleRow(
         this.rowId,
-        this.groupKey
+        this.groupKey,
+        e.shiftKey // [custom] Shift+click selects a range
       );
     });
   }

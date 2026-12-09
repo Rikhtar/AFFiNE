@@ -107,7 +107,32 @@ export class TableViewCellContainer extends SignalWatcher(
 
   override connectedCallback() {
     super.connectedCallback();
-    this._disposables.addFromEvent(this, 'click', () => {
+    this._disposables.addFromEvent(this, 'click', (e: MouseEvent) => {
+      // [custom] Shift+click: select from the current cell to this one
+      const selection = this.selectionController?.selection;
+      if (
+        e.shiftKey &&
+        selection &&
+        selection.selectionType === 'area' &&
+        !selection.isEditing &&
+        selection.groupKey === this.groupKey
+      ) {
+        const { focus } = selection;
+        this.selectionController.selection = TableViewAreaSelection.create({
+          groupKey: this.groupKey,
+          focus,
+          rowsSelection: {
+            start: Math.min(focus.rowIndex, this.rowIndex),
+            end: Math.max(focus.rowIndex, this.rowIndex),
+          },
+          columnsSelection: {
+            start: Math.min(focus.columnIndex, this.columnIndex),
+            end: Math.max(focus.columnIndex, this.columnIndex),
+          },
+          isEditing: false,
+        });
+        return;
+      }
       if (!this.isEditing$.value) {
         this.selectCurrentCell(!this.column.readonly$.value);
       }

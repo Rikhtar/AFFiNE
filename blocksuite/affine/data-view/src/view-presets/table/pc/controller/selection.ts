@@ -143,6 +143,8 @@ export class TableSelectionController implements ReactiveController {
             ) {
               return false;
             }
+            // [custom] Shift+click extends the selection (see cell.ts)
+            if (event.shiftKey && !fillValues) return false;
             this.startDrag(event, cell, fillValues);
             event.preventDefault();
             return true;
@@ -945,11 +947,35 @@ export class TableSelectionController implements ReactiveController {
     );
   }
 
-  toggleRow(rowId: string, groupKey?: string) {
+  // [custom] last row ticked with its checkbox (start of a Shift+click range)
+  private _lastToggledRow?: { id: string; groupKey?: string };
+
+  toggleRow(rowId: string, groupKey?: string, shift = false) {
     const row = {
       id: rowId,
       groupKey,
     };
+    // [custom] Shift+click a checkbox: select every row in between
+    const last = this._lastToggledRow;
+    if (
+      shift &&
+      last &&
+      last.groupKey === groupKey &&
+      TableViewRowSelection.includes(this.selection, last)
+    ) {
+      const ids = [...(this.rows(groupKey) ?? [])].map(el => el.rowId);
+      const from = ids.indexOf(last.id);
+      const to = ids.indexOf(rowId);
+      if (from >= 0 && to >= 0) {
+        const range = ids
+          .slice(Math.min(from, to), Math.max(from, to) + 1)
+          .map(id => ({ id, groupKey }));
+        this.rowSelectionChange({ add: range, remove: [] });
+        this._lastToggledRow = row;
+        return;
+      }
+    }
+    this._lastToggledRow = row;
     const isSelected = TableViewRowSelection.includes(this.selection, row);
     this.rowSelectionChange({
       add: isSelected ? [] : [row],
