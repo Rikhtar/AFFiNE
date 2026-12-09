@@ -29,7 +29,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 **Tables (databases)**
 - **Sub-items** (Notion-style) — table ⋯ → *Sub-items* on. Then a row's menu has *Add Sub-item* / *Move Out of Parent*, and dragging a row onto the **middle** of another row nests it (drop between rows to move it out again). Sub-items are indented under their parent with a fold arrow, at any depth. Parents show how many sub-items are done (*1/3*, first checkbox column) or just how many there are. Sorting works within each level; searching or filtering also shows the matching row's parents. Table view only (Kanban shows every item as its own card); while the table is grouped the rows are shown flat. Deleting a row also deletes its sub-items (Ctrl+Z brings them all back).
 - **Delete / Backspace removes an empty row** — on a row where every cell is empty (e.g. a new record, or a parent whose name you just cleared), pressing Delete (Entf) or Backspace on a selected cell deletes the row (with its sub-items) — also for several rows selected by dragging across cells; rows with any content keep AFFiNE's behaviour (clear the cell). Ctrl+Z brings it back.
-- **Shift+click selects a range** — click a cell, Shift+click another cell → every cell in between is selected (like a spreadsheet); the same with the row checkboxes on the left (selects all rows in between).
+- **Shift+click selects a range** — click a cell, Shift+click another cell → every cell in between is selected (like a spreadsheet); the same with the row checkboxes on the left (selects all rows in between). **Ctrl+click** (Cmd on Mac) a cell picks separate records (e.g. 1st and 3rd), Ctrl+click again removes one.
 - **Enter finishes a row name** (Notion-style) instead of adding a new line; Shift+Enter still adds one.
 - **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
 - **Date ranges** — Notion-style *End date* switch: `01.01.2026 → 01.01.2027`.
@@ -57,12 +57,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-32` (9 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-33` (9 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-33` | 9 Dec 2026 | Ctrl+click picks separate records in a table |
 | `-32` | 9 Dec 2026 | Shift+click range selection for cells and row checkboxes |
 | `-31` | 9 Dec 2026 | Delete on several selected empty rows deletes them |
 | `-30` | 9 Dec 2026 | Deleting a row deletes its sub-items too; Entf on an emptied parent deletes it |

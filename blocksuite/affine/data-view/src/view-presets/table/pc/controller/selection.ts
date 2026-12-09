@@ -143,8 +143,12 @@ export class TableSelectionController implements ReactiveController {
             ) {
               return false;
             }
-            // [custom] Shift+click extends the selection (see cell.ts)
-            if (event.shiftKey && !fillValues) return false;
+            // [custom] Shift/Ctrl+click are handled by the cell (see cell.ts)
+            if (
+              (event.shiftKey || event.ctrlKey || event.metaKey) &&
+              !fillValues
+            )
+              return false;
             this.startDrag(event, cell, fillValues);
             event.preventDefault();
             return true;

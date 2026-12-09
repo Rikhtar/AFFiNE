@@ -11,6 +11,7 @@ import type {
 } from '../../../core/property/index.js';
 import {
   TableViewAreaSelection,
+  TableViewRowSelection,
   type TableViewSelectionWithType,
 } from '../selection';
 import type { TableProperty } from '../table-view-manager.js';
@@ -108,8 +109,25 @@ export class TableViewCellContainer extends SignalWatcher(
   override connectedCallback() {
     super.connectedCallback();
     this._disposables.addFromEvent(this, 'click', (e: MouseEvent) => {
-      // [custom] Shift+click: select from the current cell to this one
+      // [custom] Ctrl/Cmd+click: pick separate records (row selection)
       const selection = this.selectionController?.selection;
+      if ((e.ctrlKey || e.metaKey) && selection && !this.view.readonly$.value) {
+        const controller = this.selectionController;
+        if (selection.selectionType === 'area') {
+          if (selection.isEditing) return;
+          const rowEls = [...(controller.rows(selection.groupKey) ?? [])];
+          const start =
+            selection.rowsSelection?.start ?? selection.focus.rowIndex;
+          const end = selection.rowsSelection?.end ?? selection.focus.rowIndex;
+          const rows = rowEls
+            .slice(start, end + 1)
+            .map(el => ({ id: el.rowId, groupKey: selection.groupKey }));
+          controller.selection = TableViewRowSelection.create({ rows });
+        }
+        controller.toggleRow(this.rowId, this.groupKey);
+        return;
+      }
+      // [custom] Shift+click: select from the current cell to this one
       if (
         e.shiftKey &&
         selection &&
