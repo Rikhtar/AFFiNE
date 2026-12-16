@@ -22,7 +22,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 
 **Writing**
 - **2 columns** — type `/2 col` to put content side by side (stacks automatically on narrow screens).
-- **To-do progress** (Notion-style) — type `/progress` for a live *6/10 Todo · 60%* bar of the page's checkboxes. The same progress can also show on that page's cards and on lines that are just a link to it (e.g. your Home page) — switch it on per page with page ⋯ → *Show to-do progress* (off by default).
+- **To-do progress** (Notion-style) — type `/progress` for a live *6/10 Todo · 60%* bar of the page's checkboxes. The same progress can also show on that page's cards and on lines that are just a link to it (e.g. your Home page) — switch it on per page with page ⋯ → *Show to-do progress* (off by default). Tables on the page count too: each row is a to-do, ticked in the table's first checkbox column.
 - **No "H1/H2/H3" hover label** next to headings (Notion-style clean look); the fold arrow stays.
 - **"Page" wording in the `/` menu** — *New Page* and *Linked Page* instead of *New Doc* / *Linked Doc* (typing the old words still works).
 
@@ -58,12 +58,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-34` (9 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-35` (16 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-35` | 16 Dec 2026 | To-do progress also counts table rows (first checkbox column) |
 | `-34` | 9 Dec 2026 | Notion import: links in table text cells kept, URL columns → Link columns |
 | `-33` | 9 Dec 2026 | Ctrl+click picks separate records in a table |
 | `-32` | 9 Dec 2026 | Shift+click range selection for cells and row checkboxes |

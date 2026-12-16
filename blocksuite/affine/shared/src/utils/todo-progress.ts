@@ -16,6 +16,20 @@ export const countTodoProgress = (store: Store): TodoProgress => {
     total++;
     if (props.checked) done++;
   }
+  // [custom] tables count too: every row is a to-do, ticked in the table's
+  // first checkbox column (tables without a checkbox column are skipped)
+  for (const model of store.getModelsByFlavour('affine:database')) {
+    const props = model.props as {
+      columns?: { id: string; type: string }[];
+      cells?: Record<string, Record<string, { value?: unknown }>>;
+    };
+    const checkbox = props.columns?.find(column => column.type === 'checkbox');
+    if (!checkbox) continue;
+    for (const row of model.children) {
+      total++;
+      if (props.cells?.[row.id]?.[checkbox.id]?.value === true) done++;
+    }
+  }
   return { done, total };
 };
 
@@ -135,7 +149,8 @@ export const renderTodoProgress = (
           data-testid="todo-progress-empty"
           style="font-size:14px;color:var(--affine-text-secondary-color);"
         >
-          No to-dos on this page yet — add some with /todo
+          No to-dos on this page yet — add some with /todo or a table with a
+          checkbox column
         </div>`
       : nothing;
   }
