@@ -202,7 +202,19 @@ export class HeaderAreaTextCell extends BaseCellRenderer<Text, string> {
   }
 
   private readonly _handleKeyDown = (event: KeyboardEvent) => {
-    // [custom] Enter finishes the name (Notion-style); Shift+Enter = new line
+    // [custom] Shift+Enter while typing a name: finish it and let the table's
+    // Shift+Enter (new record below) run — fast entry of many records
+    if (
+      event.key === 'Enter' &&
+      event.shiftKey &&
+      !event.isComposing &&
+      this.isEditing$.value
+    ) {
+      event.preventDefault();
+      this.selectCurrentCell(false);
+      return;
+    }
+    // [custom] Enter finishes the name (Notion-style)
     if (
       event.key === 'Enter' &&
       !event.shiftKey &&

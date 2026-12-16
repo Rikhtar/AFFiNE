@@ -261,8 +261,10 @@ export class DateCell extends BaseCellRenderer<number, number> {
     if (e.isComposing) return;
     if (e.key === 'Enter') {
       e.preventDefault();
-      e.stopPropagation();
+      // Shift+Enter: save and let the table add a new record below
+      if (!e.shiftKey) e.stopPropagation();
       if (!this._commitTyping()) {
+        e.stopPropagation();
         this.typingInvalid$.value = true;
         return;
       }

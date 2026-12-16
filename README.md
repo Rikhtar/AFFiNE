@@ -32,7 +32,8 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 - **Shift+click selects a range** — click a cell, Shift+click another cell → every cell in between is selected (like a spreadsheet); the same with the row checkboxes on the left (selects all rows in between). **Ctrl+click** (Cmd on Mac) a cell picks separate records (e.g. 1st and 3rd), Ctrl+click again removes one.
 - **Type dates straight into the cell** — on a selected date cell just start typing (`5.1.27`, `05.01.2027`, `05012027`…), **Enter** saves, **Esc** cancels, invalid text turns red. A single click only selects the cell; **double-click** or **Enter** opens the calendar (with end date). Closing the calendar gives the keyboard back to the table.
 - **New columns are Text columns** (AFFiNE's default was multi-select); change the type in the column menu as usual.
-- **Enter finishes a row name** (Notion-style) instead of adding a new line; Shift+Enter still adds one.
+- **Enter finishes a row name** (Notion-style) instead of adding a new line.
+- **Shift+Enter = next record, even while typing** — type a name, Shift+Enter, type the next name, Shift+Enter… (also from a date you are typing).
 - **Dates as DD.MM.YYYY**, and you can **type** a date instead of only picking it on the calendar.
 - **Date ranges** — Notion-style *End date* switch: `01.01.2026 → 01.01.2027`.
 
@@ -60,12 +61,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-37` (16 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-38` (16 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-38` | 16 Dec 2026 | Shift+Enter while typing a name (or date) saves it and adds the next record |
 | `-37` | 16 Dec 2026 | Type dates straight into table cells; calendar on double-click / Enter |
 | `-36` | 16 Dec 2026 | New table columns default to Text instead of multi-select |
 | `-35` | 16 Dec 2026 | To-do progress also counts table rows (first checkbox column) |
