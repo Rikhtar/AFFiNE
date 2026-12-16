@@ -102,3 +102,25 @@ export const dateRangeEditorStyle = css({
   flexDirection: 'column',
   gap: '10px',
 });
+
+// [custom] typing a date straight into a table cell
+export const dateTypingInputStyle = css({
+  width: '100%',
+  height: 'var(--data-view-cell-text-line-height)',
+  padding: '0',
+  margin: '0',
+  border: 'none',
+  outline: 'none',
+  background: 'transparent',
+  fontFamily: baseTheme.fontSansFamily,
+  fontSize: 'var(--data-view-cell-text-size)',
+  lineHeight: 'var(--data-view-cell-text-line-height)',
+  color: 'var(--affine-text-primary-color)',
+  '::placeholder': {
+    color: 'var(--affine-placeholder-color)',
+  },
+});
+
+export const dateTypingInvalidStyle = css({
+  color: 'var(--affine-error-color)',
+});

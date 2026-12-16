@@ -1,5 +1,7 @@
 import type { ReadonlySignal } from '@preact/signals-core';
 
+import { datePropertyType } from '../../property-presets/date/define.js';
+import { setPendingDateKey } from '../../property-presets/date/typing.js';
 import { multiSelectPropertyType } from '../../property-presets/multi-select/define.js';
 import { selectPropertyType } from '../../property-presets/select/define.js';
 import type { TableViewSelectionWithType } from './selection';
@@ -19,6 +21,7 @@ export type ColumnAccessor<T extends TableCell> = (cell: T) =>
   | {
       valueSetFromString(rowId: string, value: string): void;
       type$: ReadonlySignal<string>;
+      id?: string;
     }
   | undefined;
 
@@ -64,6 +67,10 @@ export function handleCharStartEdit<T extends TableCell>(
       if (column) {
         if (TAG_COLUMN_TYPES.has(column.type$.value) && cell.setTagDraft) {
           cell.setTagDraft(event.key);
+        } else if (column.type$.value === datePropertyType.type && column.id) {
+          // [custom] date: type into the cell (no calendar, keep the old
+          // date until Enter)
+          setPendingDateKey(cell.rowId, column.id, event.key);
         } else {
           column.valueSetFromString(cell.rowId, event.key);
         }

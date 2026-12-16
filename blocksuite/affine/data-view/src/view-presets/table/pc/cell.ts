@@ -152,7 +152,19 @@ export class TableViewCellContainer extends SignalWatcher(
         return;
       }
       if (!this.isEditing$.value) {
-        this.selectCurrentCell(!this.column.readonly$.value);
+        // [custom] date cells: a click only selects; double-click (or Enter)
+        // opens the calendar, typing writes the date into the cell
+        const isDate = this.column.type$.value === 'date';
+        this.selectCurrentCell(!this.column.readonly$.value && !isDate);
+      }
+    });
+    this._disposables.addFromEvent(this, 'dblclick', () => {
+      if (
+        this.column.type$.value === 'date' &&
+        !this.column.readonly$.value &&
+        !this.isEditing$.value
+      ) {
+        this.selectCurrentCell(true);
       }
     });
   }
