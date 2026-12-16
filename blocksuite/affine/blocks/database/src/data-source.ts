@@ -20,7 +20,6 @@ import {
   ViewManagerBase,
   type ViewMeta,
 } from '@blocksuite/data-view';
-import { propertyPresets } from '@blocksuite/data-view/property-presets';
 import { IS_MOBILE } from '@blocksuite/global/env';
 import { BlockSuiteError, ErrorCode } from '@blocksuite/global/exceptions';
 import type { EditorHost } from '@blocksuite/std';
@@ -32,6 +31,7 @@ import {
   databaseBlockProperties,
   databasePropertyConverts,
 } from './properties/index.js';
+import { richTextColumnType } from './properties/rich-text/define.js';
 import {
   addProperty,
   copyCellsByProperty,
@@ -342,9 +342,8 @@ export class DatabaseBlockDataSource extends DataSourceBase {
   ): string | undefined {
     this.doc.captureSync();
     const { type, name } = ops ?? {};
-    const property = this.propertyMetaGet(
-      type ?? propertyPresets.multiSelectPropertyConfig.type
-    );
+    // [custom] a new column is a Text column by default (was multi-select)
+    const property = this.propertyMetaGet(type ?? richTextColumnType.type);
     if (!property) {
       return;
     }
