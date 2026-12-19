@@ -11,7 +11,6 @@ import { AboutGroup } from './about';
 import { AppearanceGroup } from './appearance';
 import { DevicesGroup } from './devices';
 import { ExperimentalFeatureSetting } from './experimental';
-import { OthersGroup } from './others';
 import * as styles from './style.css';
 import { UserSubscription } from './subscription';
 import { SwipeDialog } from './swipe-dialog';
@@ -32,7 +31,7 @@ const MobileSetting = () => {
       <AppearanceGroup />
       <AboutGroup />
       <ExperimentalFeatureSetting />
-      <OthersGroup />
+      {/* [custom] Board: AFFiNE's Discord / GitHub / website / legal links removed */}
     </div>
   );
 };

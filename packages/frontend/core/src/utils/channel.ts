@@ -26,11 +26,12 @@ export const channelToScheme = {
   internal: 'affine-internal',
 } as Record<Channel, Scheme>;
 
+// [custom] Board branding: one icon for every channel
 export const appIconMap = {
-  stable: '/imgs/app-icon-stable.ico',
-  canary: '/imgs/app-icon-canary.ico',
-  beta: '/imgs/app-icon-beta.ico',
-  internal: '/imgs/app-icon-internal.ico',
+  stable: '/board-logo.svg',
+  canary: '/board-logo.svg',
+  beta: '/board-logo.svg',
+  internal: '/board-logo.svg',
 } satisfies Record<Channel, string>;
 
 export const appNames = {

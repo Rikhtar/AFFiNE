@@ -1,17 +1,18 @@
-# AFFiNE — Custom Edition (by Rikhtar)
+# <img src="packages/frontend/core/public/board-logo.svg" width="36" align="top" alt=""> Board (by Rikhtar)
 
-This is a **fork of [AFFiNE](https://github.com/toeverything/AFFiNE)** for self-hosting (Docker), with extra features that the official app doesn't have yet — many of them inspired by Notion.
-It is the official AFFiNE **v0.27.4** with a modified web app on top; the server is unchanged.
+**Board** is a self-hosted workspace for docs, whiteboards and databases (Docker), with extra features — many of them inspired by Notion.
+It is built on **[AFFiNE](https://github.com/toeverything/AFFiNE) v0.27.4** (MIT license): the official AFFiNE server with Board's own web, mobile and admin apps on top, and the server's texts (e-mails, page titles, link previews) renamed to Board.
 
 > ⚠️ Personal project, not affiliated with or supported by the AFFiNE team. Back up your data before switching. Use at your own risk.
 
 ## ✨ What's different
 
 **Branding**
-- **The app is called "Board" with its own logo** — browser tab title ("Page · Board"), tab icon / favicons / app icon (`board-logo.svg`), sign-in page, settings, workspace menu and every "AFFiNE" text in all languages say Board. The self-hosted server's default name ("AFFiNE Self-hosted") is shown as "Board". Not changed: AFFiNE's official cloud service name, links to affine.pro/GitHub, and texts produced by the (upstream) server such as e-mails. AFFiNE is MIT-licensed; the copyright notices stay in the code.
+- **Everything is called "Board" with its own logo** — browser tab title ("Page · Board"), tab icon / favicons / app icon (`board-logo.svg`), sign-in page, settings, workspace menu, the **admin panel** (`/admin`), the **e-mails** the server sends (logo, texts, footer), link previews and every "AFFiNE" text in all languages. The server calls itself "Board".
+- **No AFFiNE marketing links** — no "Download App" button, no Official website / Blog / Contact us header, no "Star us on GitHub" footer, no AFFiNE contact/community/legal links in *About*. (The self-hosting guide link in the admin panel stays.) AFFiNE is MIT-licensed; its copyright notices stay in the code.
 
 **Pages & organising**
-- **Home page** — pick any page as your workspace's home page (page ⋯ → *Set as home page*). AFFiNE opens it on start and when you switch workspace, and a **Home** button appears in the sidebar. Each workspace has its own.
+- **Home page** — pick any page as your workspace's home page (page ⋯ → *Set as home page*). Board opens it on start and when you switch workspace, and a **Home** button appears in the sidebar. Each workspace has its own.
 - **"in Home" label in All docs** — every page that sits anywhere inside your home page (at any depth) is marked *in Home*, so pages without the label are the ones you still need to file.
 - **Drag a page into another page** (Notion-style) — drag a page line (or hold the page link itself) onto the middle of another page line: it gets a blue box, drop, and the page moves inside it. Dropping it between lines just moves the line — no page card or copy is created.
 - **Deleting a page line really deletes the page** (Notion-style) — when you delete the line or card of a page that isn't linked anywhere else, the page (and the pages only inside it) goes to **Trash**, so it disappears from *All docs*. A message with **Undo** appears (Ctrl+Z works too). Pages still linked from another page, cut & paste, moving by drag and your home page are never trashed. Empty the Trash to delete for good.
@@ -53,23 +54,24 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 
 ## 🚀 How to use it
 
-If you already self-host AFFiNE with Docker Compose, change the image of **both** the `affine` and `affine_migration` services in your `docker-compose.yml`:
+If you already self-host AFFiNE with Docker Compose, change the image of **both** the `affine` and `affine_migration` services in your `docker-compose.yml` to Board:
 
 ```yaml
-    image: ghcr.io/rikhtar/board:0.27.4
+    image: ghcr.io/rikhtar/board:0.27.4-41
 ```
 
 Then recreate the containers (e.g. `docker compose up -d`, or *Build* in Synology Container Manager) and hard-reload the browser (Ctrl+F5).
 To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
-Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
+Images are built by the GitHub Action *Board image* (`.github/workflows/custom-image.yml`). Tags: `board:0.27.4-<build number>` = a fixed build (recommended), `board:0.27.4` / `board:latest` = the newest build. Builds up to `-40` were also published as `ghcr.io/rikhtar/affine:custom-…`.
 
-**Latest build:** `ghcr.io/rikhtar/board:0.27.4-40` (19 Dec 2026) — the same image is also published under the old name `ghcr.io/rikhtar/affine:custom-0.27.4-40`
+**Latest build:** `ghcr.io/rikhtar/board:0.27.4-41` (19 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-41` | 19 Dec 2026 | Board everywhere: admin panel, server e-mails / page titles / link previews, AFFiNE marketing links removed; image only as `ghcr.io/rikhtar/board`; repo renamed to Rikhtar/Board |
 | `-40` | 19 Dec 2026 | Image also published as `ghcr.io/rikhtar/board:<version>-<build>` (and `board:latest`) |
 | `-39` | 19 Dec 2026 | Rebranded to "Board": name and logo everywhere in the web app |
 | `-38` | 16 Dec 2026 | Shift+Enter while typing a name (or date) saves it and adds the next record |

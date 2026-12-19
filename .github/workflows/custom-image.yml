@@ -1,13 +1,15 @@
-# [custom] Builds the AFFiNE web app with our changes and publishes a Docker
-# image to this repo's GitHub Container Registry:
+# [custom] Builds Board (our AFFiNE edition): the web, mobile and admin apps
+# with our changes, and publishes a Docker image to this repo's GitHub
+# Container Registry:
 #
-#   ghcr.io/<your-github-name>/affine:custom-<version>
+#   ghcr.io/<your-github-name>/board:<version>-<build number>
 #
 # The server is not rebuilt: the image starts from the official AFFiNE image of
-# the same version and only replaces the web app files inside it.
+# the same version, replaces the apps inside it and renames the server's texts
+# (e-mails, page title, link previews) with tools/board/patch-server.mjs.
 #
-# Run it from the "Actions" tab -> "Custom AFFiNE image" -> "Run workflow".
-name: Custom AFFiNE image
+# Run it from the "Actions" tab -> "Board image" -> "Run workflow".
+name: Board image
 
 on:
   workflow_dispatch:
@@ -37,6 +39,9 @@ jobs:
           - name: mobile
             package: '@affine/mobile'
             dist: ./packages/frontend/apps/mobile/dist
+          - name: admin
+            package: '@affine/admin'
+            dist: ./packages/frontend/admin/dist
     steps:
       - uses: actions/checkout@v7
       - name: Setup Version
@@ -64,6 +69,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-web
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/board
       - name: Download web
         uses: actions/download-artifact@v4
         with:
@@ -74,22 +82,28 @@ jobs:
         with:
           name: mobile
           path: ./mobile
+      - name: Download admin
+        uses: actions/download-artifact@v4
+        with:
+          name: admin
+          path: ./admin
       - name: Write Dockerfile
         run: |
           cat > Dockerfile <<'EOF'
           ARG AFFINE_VERSION
           FROM ghcr.io/toeverything/affine:${AFFINE_VERSION}
-          # keep the official admin panel, replace the web + mobile apps
-          RUN mv /app/static/admin /tmp/admin && rm -rf /app/static && mkdir -p /app/static
+          # replace the web, mobile and admin apps with Board's
+          RUN rm -rf /app/static && mkdir -p /app/static
           COPY web/ /app/static/
           COPY mobile/ /app/static/mobile/
-          RUN mv /tmp/admin /app/static/admin
+          COPY admin/ /app/static/admin/
+          # Board texts in the server (e-mails, page title, link previews)
+          COPY tools/board/patch-server.mjs /tmp/patch-server.mjs
+          RUN node /tmp/patch-server.mjs /app/dist/main.js && node --check /app/dist/main.js && rm /tmp/patch-server.mjs
           EOF
       - name: Image name
         id: image
-        run: |
-          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/affine" >> "$GITHUB_OUTPUT"
-          echo "board=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/board" >> "$GITHUB_OUTPUT"
+        run: echo "board=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/board" >> "$GITHUB_OUTPUT"
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -109,9 +123,6 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: AFFINE_VERSION=${{ env.AFFINE_VERSION }}
           tags: |
-            ${{ steps.image.outputs.name }}:custom
-            ${{ steps.image.outputs.name }}:custom-${{ env.AFFINE_VERSION }}
-            ${{ steps.image.outputs.name }}:custom-${{ env.AFFINE_VERSION }}-${{ github.run_number }}
             ${{ steps.image.outputs.board }}:latest
             ${{ steps.image.outputs.board }}:${{ env.AFFINE_VERSION }}
             ${{ steps.image.outputs.board }}:${{ env.AFFINE_VERSION }}-${{ github.run_number }}

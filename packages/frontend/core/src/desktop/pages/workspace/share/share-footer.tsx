@@ -3,7 +3,10 @@ import { ArrowRightBigIcon } from '@blocksuite/icons/rc';
 
 import * as styles from './share-footer.css';
 
-export const ShareFooter = () => {
+// [custom] Board: no "get started with AFFiNE" footer on shared pages
+export const ShareFooter = () => null;
+
+export const AffineShareFooter = () => {
   const t = useI18n();
   return (
     <div className={styles.footerContainer}>

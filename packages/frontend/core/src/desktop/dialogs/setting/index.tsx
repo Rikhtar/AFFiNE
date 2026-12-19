@@ -15,8 +15,7 @@ import type {
 import { GlobalContextService } from '@affine/core/modules/global-context';
 import { createIsland, type Island } from '@affine/core/utils/island';
 import { ServerDeploymentType } from '@affine/graphql';
-import { Trans, useTranslation } from '@affine/i18n';
-import { ContactWithUsIcon } from '@blocksuite/icons/rc';
+import { useTranslation } from '@affine/i18n';
 import { FrameworkScope, useLiveData, useService } from '@toeverything/infra';
 import { debounce } from 'lodash-es';
 import {
@@ -145,14 +144,6 @@ const SettingModalInner = ({
   const [openIssueFeedbackModal, setOpenIssueFeedbackModal] = useState(false);
   const [openStarAFFiNEModal, setOpenStarAFFiNEModal] = useState(false);
 
-  const handleOpenIssueFeedbackModal = useCallback(() => {
-    setOpenIssueFeedbackModal(true);
-  }, [setOpenIssueFeedbackModal]);
-
-  const handleOpenStarAFFiNEModal = useCallback(() => {
-    setOpenStarAFFiNEModal(true);
-  }, [setOpenStarAFFiNEModal]);
-
   const addSubPageIsland = useCallback(() => {
     const island = createIsland();
     setSubPageIslands(prev => [...prev, island]);
@@ -233,26 +224,7 @@ const SettingModalInner = ({
                   ) : null}
                 </Suspense>
               </div>
-              <div className={style.footer}>
-                <ContactWithUsIcon fontSize={16} />
-                <Trans
-                  i18nKey={'com.affine.settings.suggestion-2'}
-                  components={{
-                    1: (
-                      <span
-                        className={style.link}
-                        onClick={handleOpenStarAFFiNEModal}
-                      />
-                    ),
-                    2: (
-                      <span
-                        className={style.link}
-                        onClick={handleOpenIssueFeedbackModal}
-                      />
-                    ),
-                  }}
-                />
-              </div>
+              {/* [custom] Board: no "Star us on GitHub / create issues" footer */}
               <StarAFFiNEModal
                 open={openStarAFFiNEModal}
                 setOpen={setOpenStarAFFiNEModal}
