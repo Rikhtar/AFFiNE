@@ -193,7 +193,7 @@ export class ImportDoc extends WithDisposable(LitElement) {
           <div>Import</div>
         </header>
         <div>
-          AFFiNE will gradually support more file formats for import.
+          Board will gradually support more file formats for import.
           <a href="https://affine.pro/redirect/discord" target="_blank"
             >Provide feedback.</a
           >
@@ -220,7 +220,7 @@ export class ImportDoc extends WithDisposable(LitElement) {
           </icon-button>
         </div>
         <!-- <div class="footer">
-        <div>Migrate from other versions of AFFiNE?</div>
+        <div>Migrate from other versions of Board?</div>
       </div> -->
       </div>
     `;

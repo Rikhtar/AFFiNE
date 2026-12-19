@@ -1,10 +1,9 @@
-import { Button } from '@affine/component';
+import { BoardLogoIcon, Button } from '@affine/component';
 import clsx from 'clsx';
 import { debounce } from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import Logo from '../assets/logo';
 import { OnboardingBlock } from '../switch-widgets/block';
 import { EdgelessSwitchButtons } from '../switch-widgets/switch';
 import { ToolbarSVG } from '../switch-widgets/toolbar';
@@ -253,7 +252,7 @@ export const EdgelessSwitch = ({
             className={styles.wellDoneEnterAnim}
             onDoubleClick={() => setMode('edgeless')}
           >
-            <Logo />
+            <BoardLogoIcon fontSize={32} />
           </div>
           <h1 className={clsx(styles.wellDoneTitle, styles.wellDoneEnterAnim)}>
             Well Done !

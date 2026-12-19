@@ -5,6 +5,7 @@ import { Observable, switchMap } from 'rxjs';
 
 import { Server } from '../entities/server';
 import { ServerStarted } from '../events/server-started';
+import { brandServerName } from '../server-name'; // [custom] Board
 import type { ServerConfigStore } from '../stores/server-config';
 import type { ServerListStore } from '../stores/server-list';
 import type { ServerConfig, ServerMetadata } from '../types';
@@ -93,7 +94,7 @@ export class ServersService extends Service {
         credentialsRequirement: config.credentialsRequirement,
         features: config.features,
         oauthProviders: config.oauthProviders,
-        serverName: config.name,
+        serverName: brandServerName(config.name),
         type: config.type,
         initialized: config.initialized,
         version: config.version,

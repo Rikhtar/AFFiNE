@@ -11,6 +11,7 @@ import {
 import { exhaustMap, map, tap } from 'rxjs';
 
 import { ServerScope } from '../scopes/server';
+import { brandServerName } from '../server-name'; // [custom] Board
 import { AuthService } from '../services/auth';
 import { FetchService } from '../services/fetch';
 import { GraphQLService } from '../services/graphql';
@@ -82,7 +83,7 @@ export class Server extends Entity<{
             credentialsRequirement: config.credentialsRequirement,
             features: config.features,
             oauthProviders: config.oauthProviders,
-            serverName: config.name,
+            serverName: brandServerName(config.name),
             type: config.type,
             version: config.version,
             initialized: config.initialized,

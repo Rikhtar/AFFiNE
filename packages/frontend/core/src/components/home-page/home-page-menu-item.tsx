@@ -14,7 +14,7 @@ export const HomePageMenuItem = ({ docId }: { docId: string }) => {
   const onToggle = useCallback(() => {
     if (isHome) {
       homePageService.setHomePage(undefined);
-      toast('Home page removed, AFFiNE will open All docs');
+      toast('Home page removed, Board will open All docs');
     } else {
       homePageService.setHomePage(docId);
       toast('Set as home page');

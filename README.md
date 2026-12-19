@@ -7,6 +7,9 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 
 ## ✨ What's different
 
+**Branding**
+- **The app is called "Board" with its own logo** — browser tab title ("Page · Board"), tab icon / favicons / app icon (`board-logo.svg`), sign-in page, settings, workspace menu and every "AFFiNE" text in all languages say Board. The self-hosted server's default name ("AFFiNE Self-hosted") is shown as "Board". Not changed: AFFiNE's official cloud service name, links to affine.pro/GitHub, and texts produced by the (upstream) server such as e-mails. AFFiNE is MIT-licensed; the copyright notices stay in the code.
+
 **Pages & organising**
 - **Home page** — pick any page as your workspace's home page (page ⋯ → *Set as home page*). AFFiNE opens it on start and when you switch workspace, and a **Home** button appears in the sidebar. Each workspace has its own.
 - **"in Home" label in All docs** — every page that sits anywhere inside your home page (at any depth) is marked *in Home*, so pages without the label are the ones you still need to file.
@@ -61,12 +64,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-38` (16 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-39` (19 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-39` | 19 Dec 2026 | Rebranded to "Board": name and logo everywhere in the web app |
 | `-38` | 16 Dec 2026 | Shift+Enter while typing a name (or date) saves it and adds the next record |
 | `-37` | 16 Dec 2026 | Type dates straight into table cells; calendar on double-click / Enter |
 | `-36` | 16 Dec 2026 | New table columns default to Text instead of multi-select |

@@ -3,6 +3,7 @@ export * from './lit-react';
 export * from './styles';
 export * from './ui/audio-player';
 export * from './ui/avatar';
+export * from './ui/board-logo'; // [custom] Board branding
 export * from './ui/button';
 export * from './ui/checkbox';
 export * from './ui/date-picker';
