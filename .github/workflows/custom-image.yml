@@ -87,7 +87,9 @@ jobs:
           EOF
       - name: Image name
         id: image
-        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/affine" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/affine" >> "$GITHUB_OUTPUT"
+          echo "board=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/board" >> "$GITHUB_OUTPUT"
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -110,3 +112,6 @@ jobs:
             ${{ steps.image.outputs.name }}:custom
             ${{ steps.image.outputs.name }}:custom-${{ env.AFFINE_VERSION }}
             ${{ steps.image.outputs.name }}:custom-${{ env.AFFINE_VERSION }}-${{ github.run_number }}
+            ${{ steps.image.outputs.board }}:latest
+            ${{ steps.image.outputs.board }}:${{ env.AFFINE_VERSION }}
+            ${{ steps.image.outputs.board }}:${{ env.AFFINE_VERSION }}-${{ github.run_number }}

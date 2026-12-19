@@ -56,7 +56,7 @@ It is the official AFFiNE **v0.27.4** with a modified web app on top; the server
 If you already self-host AFFiNE with Docker Compose, change the image of **both** the `affine` and `affine_migration` services in your `docker-compose.yml`:
 
 ```yaml
-    image: ghcr.io/rikhtar/affine:custom-0.27.4
+    image: ghcr.io/rikhtar/board:0.27.4
 ```
 
 Then recreate the containers (e.g. `docker compose up -d`, or *Build* in Synology Container Manager) and hard-reload the browser (Ctrl+F5).
@@ -64,12 +64,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action in `.github/workflows/custom-image.yml` (tags: `custom-0.27.4` = latest build, `custom-0.27.4-<build number>` = a fixed build).
 
-**Latest build:** `ghcr.io/rikhtar/affine:custom-0.27.4-39` (19 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/board:0.27.4-40` (19 Dec 2026) — the same image is also published under the old name `ghcr.io/rikhtar/affine:custom-0.27.4-40`
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-40` | 19 Dec 2026 | Image also published as `ghcr.io/rikhtar/board:<version>-<build>` (and `board:latest`) |
 | `-39` | 19 Dec 2026 | Rebranded to "Board": name and logo everywhere in the web app |
 | `-38` | 16 Dec 2026 | Shift+Enter while typing a name (or date) saves it and adds the next record |
 | `-37` | 16 Dec 2026 | Type dates straight into table cells; calendar on double-click / Enter |
