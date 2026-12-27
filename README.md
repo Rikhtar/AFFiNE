@@ -11,6 +11,10 @@ It is built on **[AFFiNE](https://github.com/toeverything/AFFiNE) v0.27.4** (MIT
 - **Everything is called "Board" with its own logo** — browser tab title ("Page · Board"), tab icon / favicons / app icon (`board-logo.svg`), sign-in page, settings, workspace menu, the **admin panel** (`/admin`), the **e-mails** the server sends (logo, texts, footer), link previews and every "AFFiNE" text in all languages. The server calls itself "Board".
 - **No AFFiNE marketing links** — no "Download App" button, no Official website / Blog / Contact us header, no "Star us on GitHub" footer, no AFFiNE contact/community/legal links in *About*. (The self-hosting guide link in the admin panel stays.) AFFiNE is MIT-licensed; its copyright notices stay in the code.
 
+**Phones**
+- **Phone layout** — phones get AFFiNE's touch layout in the browser (AFFiNE only sends it on its own test server). Tablets and computers keep the desktop layout. Switch with *Settings → Appearance → Use desktop layout*; go back with *Use phone layout* in the sidebar. The choice is remembered per browser.
+- **Tables can be edited on the phone** (AFFiNE's default: view only). Sub-items are indented and fold there too. The whiteboard is view-only until you switch on editing in *Settings → Experimental Features*.
+
 **Pages & organising**
 - **Home page** — pick any page as your workspace's home page (page ⋯ → *Set as home page*). Board opens it on start and when you switch workspace, and a **Home** button appears in the sidebar. Each workspace has its own.
 - **"in Home" label in All docs** — every page that sits anywhere inside your home page (at any depth) is marked *in Home*, so pages without the label are the ones you still need to file.
@@ -57,7 +61,7 @@ It is built on **[AFFiNE](https://github.com/toeverything/AFFiNE) v0.27.4** (MIT
 If you already self-host AFFiNE with Docker Compose, change the image of **both** the `affine` and `affine_migration` services in your `docker-compose.yml` to Board:
 
 ```yaml
-    image: ghcr.io/rikhtar/board:0.27.4-41
+    image: ghcr.io/rikhtar/board:0.27.4-42
 ```
 
 Then recreate the containers (e.g. `docker compose up -d`, or *Build* in Synology Container Manager) and hard-reload the browser (Ctrl+F5).
@@ -65,12 +69,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action *Board image* (`.github/workflows/custom-image.yml`). Tags: `board:0.27.4-<build number>` = a fixed build (recommended), `board:0.27.4` / `board:latest` = the newest build. Builds up to `-40` were also published as `ghcr.io/rikhtar/affine:custom-…`.
 
-**Latest build:** `ghcr.io/rikhtar/board:0.27.4-41` (19 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/board:0.27.4-42` (27 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-42` | 27 Dec 2026 | Phone layout on phones, with a switch to the desktop layout; tables editable on the phone, sub-items indented there |
 | `-41` | 19 Dec 2026 | Board everywhere: admin panel, server e-mails / page titles / link previews, AFFiNE marketing links removed; image only as `ghcr.io/rikhtar/board`; repo renamed to Rikhtar/Board |
 | `-40` | 19 Dec 2026 | Image also published as `ghcr.io/rikhtar/board:<version>-<build>` (and `board:latest`) |
 | `-39` | 19 Dec 2026 | Rebranded to "Board": name and logo everywhere in the web app |
@@ -104,7 +109,7 @@ Images are built by the GitHub Action *Board image* (`.github/workflows/custom-i
 | `-8` | 5 Dec 2026 | Home page, page lock (incl. whiteboard), more icons (AFFiNE, Lucide, upload), real Duplicate, DD.MM.YYYY dates with typing, date ranges |
 
 ## 📝 Good to know
-- Made for the **web app in the browser** (desktop layout). The official desktop and mobile apps don't include these changes.
+- Made for the **web app in the browser**. Most features were built for the desktop layout; in the phone layout some are missing (e.g. the Home button and *Locked* button, adding sub-items, dragging pages) — use the desktop layout for those. The official desktop and mobile apps don't include these changes.
 - Some features store extra information that **only this version understands** (columns, progress blocks, sub-items, dotted/long-dash lines, end dates, Lucide/uploaded icons, page lock, home page). On official AFFiNE that content is hidden or ignored, and it shows again when you come back to this version — but editing it there can lose it (for example, changing a date in official AFFiNE removes its end date).
 - A page counts as "inside" another page when that page links to it — the same rule AFFiNE's sidebar uses.
 - Columns are fixed 50/50 and can't be placed inside callouts or lists.

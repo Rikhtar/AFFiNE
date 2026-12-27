@@ -1,7 +1,8 @@
 // [custom] Board branding for the (upstream) AFFiNE server inside the image.
 //
 // The server is not rebuilt: this script edits texts in its compiled bundle
-// (dist/main.js) — e-mails, the page <title>, link previews, server name.
+// (dist/main.js) — e-mails, the page <title>, link previews, server name —
+// and turns on the phone layout.
 // Every patch must match, otherwise the image build fails, so an AFFiNE
 // update that changes these texts is noticed instead of silently skipped.
 //
@@ -69,5 +70,23 @@ if (words < 40) {
   process.exit(1);
 }
 console.log(`[board] ${words}x AFFiNE → Board in texts`);
+
+// Phone layout: AFFiNE sends the mobile app to phones only on its own test
+// server (`env.namespaces.canary`). Board always sends it, unless this browser
+// chose "Use desktop layout" (cookie, see core/src/utils/board-layout.ts).
+// Two places: the start page and /workspace/... pages.
+let layouts = 0;
+code = code.replace(
+  /env\.namespaces\.canary(&&[\w$.(), ]{1,40}\(\{ua:([\w$]+)\.headers\["user-agent"\])/g,
+  (_, isMobileCall, req) => {
+    layouts++;
+    return `!/(?:^|;\\s*)board_layout=desktop/.test(${req}.headers.cookie??"")${isMobileCall}`;
+  }
+);
+if (layouts !== 2) {
+  console.error(`[board] phone layout: patched ${layouts} places, expected 2`);
+  process.exit(1);
+}
+console.log(`[board] ${layouts}x phone layout for phones`);
 
 writeFileSync(file, code);

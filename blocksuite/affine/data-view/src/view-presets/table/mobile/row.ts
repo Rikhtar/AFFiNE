@@ -1,7 +1,12 @@
 import { popupTargetFromElement } from '@blocksuite/affine-components/context-menu';
 import { unsafeCSSVarV2 } from '@blocksuite/affine-shared/theme';
 import { SignalWatcher, WithDisposable } from '@blocksuite/global/lit';
-import { CenterPeekIcon, MoreHorizontalIcon } from '@blocksuite/icons/lit';
+import {
+  ArrowDownSmallIcon,
+  ArrowRightSmallIcon,
+  CenterPeekIcon,
+  MoreHorizontalIcon,
+} from '@blocksuite/icons/lit';
 import { ShadowlessElement } from '@blocksuite/std';
 import { cssVarV2 } from '@toeverything/theme/v2';
 import { css, nothing, unsafeCSS } from 'lit';
@@ -54,6 +59,20 @@ export class MobileTableRow extends SignalWatcher(
       font-size: 16px;
       color: ${unsafeCSSVarV2('icon/primary')};
     }
+
+    /* [custom] sub-items: fold arrow (wide enough for a finger) */
+    .mobile-sub-item-toggle {
+      position: absolute;
+      top: 0;
+      z-index: 1;
+      width: 28px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: ${unsafeCSSVarV2('icon/primary')};
+    }
   `;
 
   get groupKey() {
@@ -87,12 +106,39 @@ export class MobileTableRow extends SignalWatcher(
               this.view
             );
           };
+          // [custom] sub-items: indent and fold arrow on the name
+          const subItem =
+            view.subItemsActive$.value &&
+            view.mainProperties$.value.titleColumn === column.id;
+          const tree = subItem ? view.subItemTree$.value : undefined;
+          const depth = subItem ? view.subItemDepth(this.rowId) : 0;
+          const hasChildren = !!tree?.children.get(this.rowId)?.length;
+          const folded =
+            hasChildren && view.subItemCollapsed$.value.has(this.rowId);
+          const indent = tree?.children.size ? depth * 16 + 24 : 0;
           return html`
-            <div style="display: flex;">
+            <div style="display: flex; position: relative;">
+              ${
+                hasChildren
+                  ? html`<div
+                      class="mobile-sub-item-toggle"
+                      data-testid="custom-mobile-sub-item-toggle"
+                      style=${styleMap({ left: `${depth * 16}px` })}
+                      @click="${(e: MouseEvent) => {
+                        e.stopPropagation();
+                        view.subItemToggle(this.rowId);
+                      }}"
+                    >
+                      ${folded ? ArrowRightSmallIcon() : ArrowDownSmallIcon()}
+                    </div>`
+                  : nothing
+              }
               <mobile-table-cell
                 class="mobile-table-cell"
                 style=${styleMap({
                   width: `${column.width$.value}px`,
+                  paddingLeft: indent ? `${indent}px` : undefined,
+                  boxSizing: indent ? 'border-box' : undefined,
                   border: i === 0 ? 'none' : undefined,
                 })}
                 .tableViewLogic="${this.tableViewLogic}"

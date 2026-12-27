@@ -14,6 +14,10 @@ import { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import { HomePageService } from '@affine/core/modules/home-page';
 import { CMDKQuickSearchService } from '@affine/core/modules/quicksearch/services/cmdk';
 import type { Workspace } from '@affine/core/modules/workspace';
+import {
+  isDesktopLayoutChosen,
+  switchLayout,
+} from '@affine/core/utils/board-layout';
 import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
 import type { Store } from '@blocksuite/affine/store';
@@ -22,6 +26,7 @@ import {
   AllDocsIcon,
   HomeIcon,
   ImportIcon,
+  PhonePanelIcon,
   SettingsIcon,
 } from '@blocksuite/icons/rc';
 import { useLiveData, useService, useServices } from '@toeverything/infra';
@@ -85,6 +90,16 @@ const HomeButton = () => {
     <MenuLinkItem icon={<HomeIcon />} active={active} to={`/${homePageId}`}>
       <span data-testid="custom-home-page">Home</span>
     </MenuLinkItem>
+  );
+};
+
+// [custom] back to the phone layout (only after "Use desktop layout" on a phone)
+const PhoneLayoutButton = () => {
+  if (!BUILD_CONFIG.isWeb || !isDesktopLayoutChosen()) return null;
+  return (
+    <MenuItem icon={<PhonePanelIcon />} onClick={() => switchLayout('phone')}>
+      <span data-testid="custom-phone-layout">Use phone layout</span>
+    </MenuItem>
   );
 };
 
@@ -244,6 +259,7 @@ export const RootAppSidebar = memo((): ReactElement => {
             {t['com.affine.settingSidebar.title']()}
           </span>
         </MenuItem>
+        <PhoneLayoutButton />
       </SidebarContainer>
       <SidebarScrollableContainer>
         <NavigationPanelFavorites />

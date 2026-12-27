@@ -302,7 +302,8 @@ export const AFFINE_FLAGS = {
     displayName: 'Enable Mobile Database Editing',
     description: 'Enable mobile database editing',
     configurable: isMobile,
-    defaultState: false,
+    // [custom] tables can be edited in the phone layout (AFFiNE: off)
+    defaultState: isMobile,
   },
   enable_pdfmake_export: {
     category: 'blocksuite',
