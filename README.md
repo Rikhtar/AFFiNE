@@ -69,7 +69,7 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action *Board image* (`.github/workflows/custom-image.yml`). Tags: `board:0.27.4-<build number>` = a fixed build (recommended), `board:0.27.4` / `board:latest` = the newest build. Builds up to `-40` were also published as `ghcr.io/rikhtar/affine:custom-…`.
 
-**Latest build:** `ghcr.io/rikhtar/board:0.27.4-43` (27 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/board:0.27.4-43` (28 Dec 2026)
 
 ## 🗒️ Changelog
 
