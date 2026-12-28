@@ -40,6 +40,26 @@ globalStyle('html', {
   background: cssVarV2('layer/background/secondary'),
 });
 
+// [custom] iOS 26+ blurs the top of an installed app ("scroll edge effect")
+// unless a solid, fixed, full-width box over 10px high is at the top. Headers
+// do that; this strip covers screens without one. It has the page's color
+// (see useThemeColorMeta) and lies below headers and dialogs.
+globalStyle('html::before', {
+  '@media': {
+    '(display-mode: standalone)': {
+      content: '""',
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: 12,
+      zIndex: 0,
+      backgroundColor: 'inherit',
+      pointerEvents: 'none',
+    },
+  },
+});
+
 globalStyle('a:focus', {
   outline: 'none',
 });

@@ -61,7 +61,7 @@ It is built on **[AFFiNE](https://github.com/toeverything/AFFiNE) v0.27.4** (MIT
 If you already self-host AFFiNE with Docker Compose, change the image of **both** the `affine` and `affine_migration` services in your `docker-compose.yml` to Board:
 
 ```yaml
-    image: ghcr.io/rikhtar/board:0.27.4-42
+    image: ghcr.io/rikhtar/board:0.27.4-43
 ```
 
 Then recreate the containers (e.g. `docker compose up -d`, or *Build* in Synology Container Manager) and hard-reload the browser (Ctrl+F5).
@@ -69,12 +69,13 @@ To go back, put the official image (`ghcr.io/toeverything/affine:stable`) back.
 
 Images are built by the GitHub Action *Board image* (`.github/workflows/custom-image.yml`). Tags: `board:0.27.4-<build number>` = a fixed build (recommended), `board:0.27.4` / `board:latest` = the newest build. Builds up to `-40` were also published as `ghcr.io/rikhtar/affine:custom-…`.
 
-**Latest build:** `ghcr.io/rikhtar/board:0.27.4-42` (27 Dec 2026)
+**Latest build:** `ghcr.io/rikhtar/board:0.27.4-43` (27 Dec 2026)
 
 ## 🗒️ Changelog
 
 | Build | Date | What changed |
 |---|---|---|
+| `-43` | 28 Dec 2026 | iPhone: no more blur at the top of the installed app (iOS 26+ "scroll edge effect"). Remove the Board icon and add it to the Home Screen again once |
 | `-42` | 27 Dec 2026 | Phone layout on phones, with a switch to the desktop layout; tables editable on the phone, sub-items indented there |
 | `-41` | 19 Dec 2026 | Board everywhere: admin panel, server e-mails / page titles / link previews, AFFiNE marketing links removed; image only as `ghcr.io/rikhtar/board`; repo renamed to Rikhtar/Board |
 | `-40` | 19 Dec 2026 | Image also published as `ghcr.io/rikhtar/board:<version>-<build>` (and `board:latest`) |

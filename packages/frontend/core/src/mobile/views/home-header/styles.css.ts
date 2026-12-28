@@ -29,13 +29,9 @@ export const float = style({
   width: '100%',
   zIndex: 2,
 
-  // visibility control
-  background: 'transparent',
-  selectors: {
-    '&.dense': {
-      background: cssVarV2('layer/background/mobile/primary'),
-    },
-  },
+  // [custom] always solid (AFFiNE: transparent until scrolled): iOS 26+ blurs
+  // the top of the app when there is no solid fixed bar
+  background: cssVarV2('layer/background/mobile/primary'),
 });
 export const floatContent = style({
   position: 'relative',

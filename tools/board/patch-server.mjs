@@ -89,4 +89,14 @@ if (layouts !== 2) {
 }
 console.log(`[board] ${layouts}x phone layout for phones`);
 
+// iOS 26+ blurs the top of an installed app ("scroll edge effect") while the
+// status bar is black-translucent. Same change as in the web apps' template.html.
+const statusBars = code.split('content="black-translucent"').length - 1;
+if (statusBars !== 1) {
+  console.error(`[board] status bar: found ${statusBars} places, expected 1`);
+  process.exit(1);
+}
+code = code.replace('content="black-translucent"', 'content="default"');
+console.log('[board] 1x status bar without blur');
+
 writeFileSync(file, code);
